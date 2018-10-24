@@ -1,0 +1,7 @@
+* Regressions
+** Storm by storm
+$\tau = 0$ at date of storm
+$$\log(light_{c\tau}) = \beta_\tau \%black_c + \alpha_c + \psi_\tau + \varepsilon_{c\tau}$$
+** All storms
+$\tau = 0$ at date of storm
+$$\log(light_{cs\tau}) = \beta_\tau \%black_c + \alpha_{cs} + \psi_{s\tau} + \varepsilon_{cs\tau}$$

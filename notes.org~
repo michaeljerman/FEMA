@@ -1,0 +1,2 @@
+* Regressions
+$\log(light_{csmy}) = \sum_{\tau=-6}^{12} \beta_\tau 1(storm_{cmy} + \tau) + \alpha_{cm} + \gamma_{sy} + \epsilon_{csmy}$
