@@ -78,6 +78,9 @@ df <- read.csv("data/county_lights_fema.csv",
                                   "STATEFP"="character",
                                   "GEOID"="character"))
 
-dis_counties <- counties[counties$GEOID %in% unique(df$GEOID[df$dis_date == df$dis_date[1000]]),]
+df.census <- read.csv("data/census_edit.csv", colClasses=c("fips"="character")) %>%
+    mutate(COUNTYFP = substr(fips, 3,5), STATEFP = substr(fips, 1,2)) %>%
+    right_join(df)
 
+write.csv(df.census, "data/lights_fema_census.csv", row.names=F)
 

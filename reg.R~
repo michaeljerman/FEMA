@@ -1,0 +1,16 @@
+library(tidyverse)
+library(lfe)
+
+df <- read.csv("data/lights_fema_census.csv")
+
+storm_dates <- unique(df$dis_date)
+
+df1 <- df %>%
+    filter(dis_date == storm_dates[2], FEMA_county==1, !is.na(pop_2010)) %>%
+    mutate(dis_date = as.Date(dis_date), date=as.Date(date)) %>%
+    mutate(llightdens = log(light/pop_2010)) %>%
+    filter(light > 0) %>%
+
+lm1 <- felm(llightdens ~ factor(date):pct_black + factor(date):pct_hisp | as.factor(fips) + as.factor(date), data=df1)
+
+
