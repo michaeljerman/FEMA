@@ -2,58 +2,60 @@ library(tidyverse)
 library(lfe)
 library(lubridate)
 library(pbapply)
+library(data.table)
 
-df <- read.csv("data/big_filesviirs_tract_fema.csv",
-               colClasses=c("GEOID10"="character",
-                            "STATEFP" = "character",
-                            "COUNTYFP" = "character")) %>%
-    mutate(date = as.Date(date))
+## df <- fread("data/big_files/viirs_tract_fema.csv",
+##                colClasses=c("GEOID10"="character",
+##                             "STATEFP" = "character",
+##                             "COUNTYFP" = "character")) %>%
+##     mutate(date = as.Date(date))
 
-storms <- c("Severe Storm(s)", "Hurricane", "Severe Ice Storm", "Snow",
-            "Coastal Storm")
+## storms <- c("Severe Storm(s)", "Hurricane", "Severe Ice Storm", "Snow",
+##             "Coastal Storm")
 
-dis_dates <- as.Date(unique(df$date[df$incidentType %in% storms]))
+## dis_dates <- as.Date(unique(df$date[df$incidentType %in% storms]))
 
-growth_fun <- function(d){
-    counties <- unique(df$COUNTYFP[df$date == d &
-                                   df$incidentType %in% storms])
+## growth_fun <- function(d){
+##     counties <- unique(df$COUNTYFP[df$date == d &
+##                                    df$incidentType %in% storms])
 
-    yplus <- d
-    year(yplus) <- year(yplus) + 1
-    yminus <- d
-    year(yminus) <- year(yminus) - 1
+##     yplus <- d
+##     year(yplus) <- year(yplus) + 1
+##     yminus <- d
+##     year(yminus) <- year(yminus) - 1
     
-    df.sub <- df %>%
-        filter(date <= yplus  & date >= yminus,
-               COUNTYFP %in% counties) %>%
-        mutate(tau = (interval(d, date) %/% months(1))) %>%
-        group_by(GEOID10) %>%
-        mutate(init_light = light[tau == 0]) %>% 
-        filter(!is.na(init_light) & init_light > 0) %>%
-        mutate(growth = light/init_light,
-               dis_date = d)
+##     df.sub <- df %>%
+##         filter(date <= yplus  & date >= yminus,
+##                COUNTYFP %in% counties) %>%
+##         mutate(tau = (interval(d, date) %/% months(1))) %>%
+##         group_by(GEOID10) %>%
+##         mutate(init_light = light[tau == 0]) %>% 
+##         filter(!is.na(init_light) & init_light > 0) %>%
+##         mutate(growth = light/init_light,
+##                dis_date = d)
 
-    return(df.sub)
-}
+##     return(df.sub)
+## }
 
-storm_list <- pblapply(dis_dates, growth_fun, cl=2)
+## storm_list <- pblapply(dis_dates, growth_fun, cl=2)
 
-rm(df)
-gc()
+## rm(df)
+## gc()
 
-df.growth <- do.call(rbind, storm_list)
-rm(storm_list)
-gc()
+## df.growth <- rbindlist(storm_list)
+
+## rm(storm_list)
+## gc()
         
-write.csv("data/big_files/storm_growth.csv", row.names=F)    
+## fwrite(df.growth, "data/big_files/storm_growth.csv")
                
-    
+df <- fread("data/big_files/storm_growth.csv")    
 
            
 
 
 
-df1 <- df %>%
+Df1 <- df %>%
     filter(light>0) %>% 
     mutate(date=as.Date(date), dis_date=as.Date(dis_date),
            tau = (interval(dis_date, date) %/% months(1)),

@@ -2,8 +2,9 @@ library(tidyverse)
 library(lfe)
 library(lubridate)
 library(pbapply)
+library(data.table)
 
-df <- read.csv("data/big_filesviirs_tract_fema.csv",
+df <- fread("data/big_files/viirs_tract_fema.csv",
                colClasses=c("GEOID10"="character",
                             "STATEFP" = "character",
                             "COUNTYFP" = "character")) %>%
@@ -38,9 +39,14 @@ growth_fun <- function(d){
 
 storm_list <- pblapply(dis_dates, growth_fun, cl=2)
 
-df.growth <- do.call(rbind, storm_list)    
+rm(df)
+gc()
+
+df.growth <- do.call(rbind, storm_list)
+rm(storm_list)
+gc()
         
-write.csv("data/big_files/storm_growth.csv", row.names=F)    
+fwrite("data/big_files/storm_growth.csv")
                
     
 
@@ -48,7 +54,7 @@ write.csv("data/big_files/storm_growth.csv", row.names=F)
 
 
 
-df1 <- df %>%
+Df1 <- df %>%
     filter(light>0) %>% 
     mutate(date=as.Date(date), dis_date=as.Date(dis_date),
            tau = (interval(dis_date, date) %/% months(1)),
