@@ -51,11 +51,35 @@ library(data.table)
                
 df <- fread("data/big_files/storm_growth.csv")    
 
-           
+df1 <- df %>% filter(tau==12, init_light > 0) %>%
+    mutate(ldiff = log(light/init_light),
+           pct_nonwhite = (1-pop_white_nonhisp/pop)*100,
+           pct_black = (1-pop_black/pop)*100,
+           pct_hisp = (1-pop_hispanic/pop)) %>%
+    filter(light > 0)
+
+lm1 <- felm(ldiff ~ pct_nonwhite | as.factor(COUNTYFP):as.factor(dis_date), data=df1)
+summary(lm1)
+
+lm2 <- felm(ldiff ~ pct_nonwhite +
+                init_light + median_age + I(pop_male/pop) +
+                I(female_households/households) |
+            as.factor(COUNTYFP):as.factor(dis_date), data=df1)
+summary(lm2)
+
+
+lm3 <- felm(ldiff ~ pct_black + pct_hisp + I(100-pct_nonwhite) +
+                init_light + median_age + I(pop_male/pop) +
+                I(female_households/households) |
+            as.factor(COUNTYFP):as.factor(dis_date), data=df1)
+summary(lm3)
 
 
 
-Df1 <- df %>%
+
+
+
+df1 <- df %>%
     filter(light>0) %>% 
     mutate(date=as.Date(date), dis_date=as.Date(dis_date),
            tau = (interval(dis_date, date) %/% months(1)),
