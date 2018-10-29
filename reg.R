@@ -48,105 +48,23 @@ library(data.table)
 ## gc()
         
 ## fwrite(df.growth, "data/big_files/storm_growth.csv")
-               
-df <- fread("data/big_files/storm_growth.csv")    
 
-df1 <- df %>% filter(tau==12, init_light > 0) %>%
-    mutate(ldiff = log(light/init_light),
-           pct_nonwhite = (1-pop_white_nonhisp/pop)*100,
-           pct_black = (1-pop_black/pop)*100,
-           pct_hisp = (1-pop_hispanic/pop)) %>%
-    filter(light > 0)
+storms <- c("Hurricane", "Coastal Storm")
+df <- fread("data/big_files/storm_growth.csv",
+            colClasses=c("GEOID10"="character",
+                         "COUNTYFP"="character",
+                         "STATEFP"="character")) %>%
+    filter(light > 0 & incidentType%in%storms) %>% 
+    mutate(pct_black = (pop_black/pop)*100,
+           pct_hisp = (pop_hispanic/pop)*100,
+           county_dis_id = factor(paste0(date, STATEFP, COUNTYFP)),
+           llight = log(light)) 
 
-lm1 <- felm(ldiff ~ pct_nonwhite | as.factor(COUNTYFP):as.factor(dis_date), data=df1)
+gc()
+
+lm1 <- felm(llight ~ factor(tau):pct_black + factor(tau):pct_hisp |
+          factor(tau):county_dis_id + factor(GEOID10), 
+           data=df)
 summary(lm1)
-
-lm2 <- felm(ldiff ~ pct_nonwhite +
-                init_light + median_age + I(pop_male/pop) +
-                I(female_households/households) |
-            as.factor(COUNTYFP):as.factor(dis_date), data=df1)
-summary(lm2)
-
-
-lm3 <- felm(ldiff ~ pct_black + pct_hisp + I(100-pct_nonwhite) +
-                init_light + median_age + I(pop_male/pop) +
-                I(female_households/households) |
-            as.factor(COUNTYFP):as.factor(dis_date), data=df1)
-summary(lm3)
-
-
-
-
-
-
-df1 <- df %>%
-    filter(light>0) %>% 
-    mutate(date=as.Date(date), dis_date=as.Date(dis_date),
-           tau = (interval(dis_date, date) %/% months(1)),
-           llight=log(light),
-           llightdens = llight/pop_2010,
-           nonwhite = 100-pct_white_nonhisp,
-           base_light = ifelse(tau==-1, llight, -9999),
-           init_light = ifelse(tau==1, llight, -9999)) %>%
-    group_by(GEOID) %>%
-    mutate(init_light = max(init_light),
-           base_light = max(base_light),
-           init_drop = init_light - base_light) %>%
-    filter(init_light != -9999, base_light != -9999)
-
-
-df1m <- df1 %>%
-    group_by(GEOID) %>%
-    arrange(tau) %>% 
-    filter(tau %in% c(1, 2)) %>% 
-    mutate(ldiff = llight - lag(llight)) %>% 
-    filter(!is.na(ldiff)) 
-
-lm1m <- felm(ldiff ~ nonwhite + init_light + init_drop |
-           storm_id,
-    data=df1m)
-summary(lm1m)
-
-lm1m.2 <- felm(ldiff ~ nonwhite*init_light + nonwhite*init_drop |
-           storm_id,
-    data=df1m)
-summary(lm1m.2)
-
-
-df2m <- df1 %>%
-    group_by(GEOID) %>%
-    arrange(tau) %>% 
-    filter(tau %in% c(1,3)) %>% 
-    mutate(ldiff = llight - lag(llight)) %>% 
-    filter(!is.na(ldiff)) 
-
-lm2m <- felm(ldiff ~ nonwhite + init_light + init_drop |
-           storm_id,
-    data=df2m)
-summary(lm2m)
-
-
-df3m <- df1 %>%
-    group_by(GEOID) %>%
-    arrange(tau) %>% 
-    filter(tau %in% c(1,4)) %>% 
-    mutate(ldiff = llight - lag(llight)) %>% 
-    filter(!is.na(ldiff)) 
-
-lm3m <- felm(ldiff ~ nonwhite + init_light + init_drop |
-           storm_id,
-    data=df3m)
-summary(lm3m)
-
-df4m <- df1 %>%
-    group_by(GEOID) %>%
-    arrange(tau) %>% 
-    filter(tau %in% c(1,5)) %>% 
-    mutate(ldiff = llight - lag(llight)) %>% 
-    filter(!is.na(ldiff)) 
-
-lm4m <- felm(ldiff ~ nonwhite + init_light + init_drop |
-           storm_id,
-    data=df4m)
-summary(lm4m)
-
+    
+plot(c(-12:-4,-2:12), coefficients(lm1)[25:48], type="l")
