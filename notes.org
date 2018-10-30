@@ -6,6 +6,7 @@ $\log(light_{r\tau}) = \beta_0 + \beta_1 nonwhite_r + \beta_2 D_{poststorm} + \b
 - Add tract time trends
 - Tract fixed effects
 - Storm by county by tau fixed effects
+- Interact nonwhite with X
 - By race
 ** Storm by storm
 $\tau = 0$ at date of storm
