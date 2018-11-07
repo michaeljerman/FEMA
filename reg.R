@@ -51,14 +51,69 @@ lm1 <- felm(log(light) ~ nonwhite_pct + post_storm + post_storm:nonwhite_pct |
             data=df.tau)
 summary(lm1)
 
-lm3 <- felm(log(light) ~ nonwhite_pct + post_storm:nonwhite_pct |
-                factor(tau):factor(county_storm) | 0 | COUNTYFP, data=df.tau)
+lm2 <- felm(log(light) ~ nonwhite_pct + post_storm + post_storm:nonwhite_pct +
+                I(100*pop_male/pop) + I(100*over_18/pop) + I(100*over_65/pop) +
+                median_age + I(100*female_households/households) + I(household_size) +
+                I(100*rented_units/housing_units) + I(pop/ALAND10) +
+                I(nonwhite_pct*100*pop_male/pop) + I(nonwhite_pct*100*over_18/pop) +
+                I(nonwhite_pct*100*over_65/pop) + nonwhite_pct:median_age +
+                I(nonwhite_pct*100*female_households/households) +
+                nonwhite_pct:household_size +
+                I(nonwhite_pct*100*rented_units/housing_units) +
+                I(nonwhite_pct*pop/ALAND10) |
+                0 | 0 | county_storm,
+            data=df.tau)
+summary(lm2)
+
+lm2 <- felm(log(light) ~ nonwhite_pct + post_storm + post_storm:nonwhite_pct +
+                I(100*pop_male/pop) + I(100*over_18/pop) + I(100*over_65/pop) +
+                median_age + I(100*female_households/households) + I(household_size) +
+                I(100*rented_units/housing_units) + I(pop/ALAND10) |
+                0 | 0 | county_storm,
+            data=df.tau)
+summary(lm2)
+
+lm3 <- felm(log(light) ~ nonwhite_pct + post_storm + post_storm:nonwhite_pct +
+                I(100*pop_male/pop) + I(100*over_18/pop) + I(100*over_65/pop) +
+                median_age + I(100*female_households/households) + I(household_size) +
+                I(100*rented_units/housing_units) + I(pop/ALAND10) +
+                I(nonwhite_pct*100*pop_male/pop) + I(nonwhite_pct*100*over_18/pop) +
+                I(nonwhite_pct*100*over_65/pop) + nonwhite_pct:median_age +
+                I(nonwhite_pct*100*female_households/households) +
+                nonwhite_pct:household_size +
+                I(nonwhite_pct*100*rented_units/housing_units) +
+                I(nonwhite_pct*pop/ALAND10) |
+                0 | 0 | county_storm,
+            data=df.tau)
 summary(lm3)
 
-lm4 <- felm(log(light) ~ post_storm:nonwhite_pct |
-                factor(tau):factor(county_storm) + tract_storm | 0 |
-                COUNTYFP, data=df.tau)
+lm4 <- felm(log(light) ~ nonwhite_pct + post_storm:nonwhite_pct +
+                I(100*pop_male/pop) + I(100*over_18/pop) + I(100*over_65/pop) +
+                median_age + I(100*female_households/households) + I(household_size) +
+                I(100*rented_units/housing_units) + I(pop/ALAND10) +
+                I(nonwhite_pct*100*pop_male/pop) + I(nonwhite_pct*100*over_18/pop) +
+                I(nonwhite_pct*100*over_65/pop) + nonwhite_pct:median_age +
+                I(nonwhite_pct*100*female_households/households) +
+                nonwhite_pct:household_size +
+                I(nonwhite_pct*100*rented_units/housing_units) +
+                I(nonwhite_pct*pop/ALAND10) |
+                factor(tau):factor(county_storm) | 0 | county_storm,
+            data=df.tau)
 summary(lm4)
+
+lm5 <- felm(log(light) ~ I(post_storm*nonwhite_pct/100) |
+                factor(tau):factor(county_storm) + tract_storm | 0 | county_storm,
+            data=df.tau)
+summary(lm5)
+
+lm6 <- felm(log(light) ~ I(post_storm*pop_black/pop) +
+                I(post_storm*pop_hispanic/pop) +
+                I(post_storm*pop_asian/pop) +
+                I(post_storm*pop_native/pop) |                   
+                factor(tau):factor(county_storm) + tract_storm | 0 | county_storm,
+            data=df.tau)
+summary(lm6)
+
 
 ## ## fwrite(df.growth, "data/big_files/storm_growth.csv")
 
