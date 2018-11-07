@@ -57,11 +57,11 @@ df.tract <- read.csv("~/Downloads/tract.csv",
            pop_white, pop_black, pop_native, pop_asian,
            pop_hispanic, pop_white_nonhisp, female_households,
            households, household_size, housing_units,
-           rented_units) 
+           rented_units, ALAND10, AWATER10) 
 
 df <- left_join(df.tract, df.fema) 
 
-write.csv(df, "data/viirs_tract_fema.csv", row.names=F)
+write.csv(df, "data/big_files/viirs_tract_fema.csv", row.names=F)
 
 ## dis_id <- df.fema$disasterNumber %>% unique()
 
