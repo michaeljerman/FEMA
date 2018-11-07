@@ -8,6 +8,9 @@ $\log(light_{r\tau}) = \beta_0 + \beta_1 nonwhite_r + \beta_2 D_{poststorm} + \b
 - Storm by county by tau fixed effects
 - Interact nonwhite with X
 - By race
+** Test by type of disaster (hurricanes done)
+** Damage as a function of X (tau=0 - tau=-1)
+- Identification: damage uncorrelated with race conditional on census characteristics 
 ** Storm by storm
 $\tau = 0$ at date of storm
 $$\log(light_{c\tau}) = \beta_\tau \%black_c + \alpha_c + \psi_\tau + \varepsilon_{c\tau}$$
