@@ -1,4 +1,12 @@
+* Todo
+- visual analysis
+- start with hurricanes
+- demean by tract/storm
+- plot tau averages
+- lights or lights/capita?
+- by race quantiles
 * Regressions
+
 ** Diff in diff
 $\tau \in [-5, 5]$
 $\log(light_{r\tau}) = \beta_0 + \beta_1 nonwhite_r + \beta_2 D_{poststorm} + \beta_3 D_{poststorm} nonwhite_r + \gamma'X_r + \varepsilon_{r\tau}$
