@@ -79,3 +79,8 @@ summary(lm6)
 lm7 <- felm(loglight ~ post5 + post5:pct_nonwhite + post5:median_age + post5:household_size + post5:ALAND10 + post5:pct_adult + post5:pct_retired + post5:pct_male + post5:pct_rental + post5:pct_femaleHouse |
                 factor(GEOID10):factor(month) + factor(COUNTYFP):factor(year) | 0 | GEOID10 + date, data=df1)
 summary(lm7)
+
+lm8 <- felm(loglight ~  taum1 + tau0 + tau1 + tau2 + tau3 + tau4 + tau5 +
+                taum1:nonwhite_p50 + tau0:nonwhite_p50 + tau1:nonwhite_p50 + tau2:nonwhite_p50 + tau3:nonwhite_p50 + tau4:nonwhite_p50 + tau5:nonwhite_p50  |
+                         factor(GEOID10):factor(month) + factor(COUNTYFP):factor(year) | 0 | GEOID10 + date, data=df1)
+summary(lm4)
