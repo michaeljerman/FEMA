@@ -83,4 +83,4 @@ summary(lm7)
 lm8 <- felm(loglight ~  taum1 + tau0 + tau1 + tau2 + tau3 + tau4 + tau5 +
                 taum1:nonwhite_p50 + tau0:nonwhite_p50 + tau1:nonwhite_p50 + tau2:nonwhite_p50 + tau3:nonwhite_p50 + tau4:nonwhite_p50 + tau5:nonwhite_p50  |
                          factor(GEOID10):factor(month) + factor(COUNTYFP):factor(year) | 0 | GEOID10 + date, data=df1)
-summary(lm4)
+summary(lm8)
