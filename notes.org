@@ -1,10 +1,9 @@
 * Todo
-- visual analysis
-- start with hurricanes
-- demean by tract/storm
-- plot tau averages
-- lights or lights/capita?
-- by race quantiles
+** ZCTA
+- Growth regs
+- level regs
+- START WRITING
+- FEMA data
 * Regressions
 
 ** Diff in diff
