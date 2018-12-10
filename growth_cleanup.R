@@ -25,7 +25,7 @@ df.fema <- fread("data/DisasterDeclarationsSummaries.csv",
               incidentType = incidentType[1],
               title = title[1]) 
 
-df.tract <- fread("data/tract_light_detrend.csv",
+df.tract <- fread("data/big_data/tract_light_detrend.csv",
                   colClasses=c("GEOID10"="character",
                                "STATEFP"="character",
                                "COUNTYFP"="character")) %>%
