@@ -51,7 +51,11 @@ library(data.table)
 ##            loglight_t10 = ifelse(length(loglight[tau==10])>0,
 ##                                  loglight[tau==10], NA),
 ##            loglight_t11 = ifelse(length(loglight[tau==11])>0,
-##                                  loglight[tau==11], NA)) %>%
+##                                  loglight[tau==11], NA),
+##            loglight_t12 = ifelse(length(loglight[tau==12])>0, 
+##                                  loglight[tau==12], NA),
+##            loglight_t13 = ifelse(length(loglight[tau==13])>0, 
+##                                  loglight[tau==13], NA)) %>%
 ##     ungroup() %>%
 ##     mutate(g1 = loglight_t2 - loglight_t1,
 ##            g2 = loglight_t3 - loglight_t1,
@@ -62,7 +66,9 @@ library(data.table)
 ##            g7 = loglight_t8 - loglight_t1,
 ##            g8 = loglight_t9 - loglight_t1,
 ##            g9 = loglight_t10 - loglight_t1,
-##            g10 = loglight_t11 - loglight_t1) %>% 
+##            g10 = loglight_t11 - loglight_t1,
+##            g11 = loglight_t12 - loglight_t1,
+##            g12 = loglight_t13 - loglight_t1) %>% 
 ##     group_by(GEOID10) %>%
 ##     summarize(g1 = mean(g1),
 ##               g2 = mean(g2),
@@ -74,37 +80,161 @@ library(data.table)
 ##               g8 = mean(g8),
 ##               g9 = mean(g9),
 ##               g10 = mean(g10),
-##               loglight_tm1 = mean(loglight_tm1),
-##               loglight_t1 = mean(loglight_t1),
-##               pct_black = mean(pop_black/pop),
-##               pct_hisp = mean(pop_hispanic/pop),
-##               pct_nonwhite = mean(1-pop_white_nonhisp/pop),
-##               pct_asian = mean(pop_asian/pop),
-##               pop = mean(pop))
+##               g11 = mean(g11),
+##               g12 = mean(g12),
+##               loglight_tm1 = loglight_tm1[1],
+##               loglight_t1 = loglight_t1[1],
+##               pct_black = pop_black[1]/pop[1],
+##               pct_hisp = pop_hispanic[1]/pop[1],
+##               pct_nonwhite = 1-pop_white_nonhisp[1]/pop[1],
+##               pct_asian = pop_asian[1]/pop[1],
+##               pop = pop[1],
+##               pop_male = pop_male[1],
+##               median_age = median_age[1],
+##               over_18 = over_18[1],
+##               over_65 = over_65[1],
+##               pct_female_hh = female_households[1]/households[1],
+##               hh_size = household_size[1],
+##               pct_rental = rented_units[1]/housing_units[1],
+##               pop_dens = pop/(ALAND10[1]/1000000),
+##               type = incidentType[1],
+##               state = STATEFP[1],
+##               area = ALAND10[1]/1000000)
               
 ## fwrite(df1, "growth.csv")
 
+###### End cleanup
+###### Begin regressions
+
 df <- fread("data/growth.csv")
 
-nls1 <- nls(g1 ~ (1-exp(-(l-g*pct_nonwhite)))*(loglight_tm1-loglight_t1),
-            data=df, start=list(l=.9, g=.9))
-summary(nls1)
+### Baseline
+g1 <- nls(g1 ~ (1-exp(-(l-g*pct_nonwhite)))*
+              (loglight_tm1-loglight_t1),
+            data=df, start=list(l=0, g=0))
+summary(g1)
 
-nls2 <- nls(g6 ~ (1-exp(-(l-g*pct_nonwhite)*6))*
+
+g3 <- nls(g3 ~ (1-exp(-(l-g*pct_nonwhite)*3))*
+                (loglight_tm1-loglight_t1),
+            data=df, start=list(l=0, g=0))
+summary(g3)
+
+g6 <- nls(g6 ~ (1-exp(-(l-g*pct_nonwhite)*6))*
+                (loglight_tm1-loglight_t1),
+            data=df, start=list(l=0, g=0))
+summary(g6)
+
+g9 <- nls(g10 ~ (1-exp(-(l-g*pct_nonwhite)*9))*
                 (loglight_tm1-loglight_t1),
             data=df, start=list(l=.9, g=.9))
-summary(nls2)
+summary(g9)
 
-nls3 <- nls(g10 ~ (1-exp(-(l-g*pct_nonwhite)*10))*
+g12 <- nls(g12 ~ (1-exp(-(l-g*pct_nonwhite)*12))*
                 (loglight_tm1-loglight_t1),
-            data=df, start=list(l=.9, g=.9))
-summary(nls3)
+            data=df, start=list(l=0, g=0))
+summary(g12)
+
+
+### By race
+g1.r <- nls(g1 ~ (1-exp(-(l - gb*pct_black -
+                        gh*pct_hisp)))*
+              (loglight_tm1-loglight_t1),
+            data=df, start=list(l=0, gb=0, gh=0))
+summary(g1.r)
+
+g3.r <- nls(g3 ~ (1-exp(-(l-gb*pct_black -
+                        gh*pct_hisp)*3))*
+                (loglight_tm1-loglight_t1),
+            data=df, start=list(l=0, gb=0, gh=0))
+summary(g3.r)
+
+g6.r <- nls(g6 ~ (1-exp(-(l-gb*pct_black -
+                        gh*pct_hisp)*6))*
+                (loglight_tm1-loglight_t1),
+            data=df, start=list(l=0, gb=0, gh=0))
+summary(g6.r)
+
+g9.r <- nls(g10 ~ (1-exp(-(l-gb*pct_black -
+                        gh*pct_hisp)*9))*
+                (loglight_tm1-loglight_t1),
+            data=df, start=list(l=.9, gb=.9, gh=.9))
+summary(g9.r)
 
 
 
-df1 <- df %>%
-    filter(!is.na(loglight_tm1),
-           !is.na(loglight_t1),
-           !is.na(g1))
-plot(df1$pct_nonwhite,df1$loglight_tm1-df1$loglight_t1)
-    
+### Controls
+s <- 0.0
+
+g1.c <- nls(g3 ~ (1-exp(-(l-g*pct_hisp-
+                          b1*log(pop)-
+                          b2*pop_male/pop-
+                          b3*median_age-
+                          b4*over_18/pop-
+                          b5*over_65/pop-
+                          b6*pct_female_hh-
+                          b7*hh_size-
+                          b8*pct_rental-
+                          b9*log(pop_dens)-
+                          b10*(loglight_tm1-log(pop)))))*
+                (loglight_tm1-loglight_t1),
+            control=nls.control(maxiter=100),
+            data=df, start=list(l=s, g=s,b1=s, b2=2, b3=s, b4=s,
+                                b5=s, b6=s, b7=s, b8=s, b9=s, b10=s))
+
+summary(g1.c)
+
+
+g3.c <- nls(g3 ~ (1-exp(-(l-g*pct_nonwhite-
+                          b1*log(pop)-
+                          b2*pop_male/pop-
+                          b3*median_age-
+                          b4*over_18/pop-
+                          b5*over_65/pop-
+                          b6*pct_female_hh-
+                          b7*hh_size-
+                          b8*pct_rental-
+                          b9*log(pop_dens))*3))*
+                (loglight_tm1-loglight_t1),
+            control=nls.control(maxiter=100),
+            data=df, start=list(l=.9, g=.9,
+                                b1=.9, b2=.9, b3=.9, b4=.9,
+                                b5=.9, b6=.9, b7=.9, b8=.9, b9=.9))
+summary(g3.c)
+
+g6.c <- nls(g6 ~ (1-exp(-(l-g*pct_nonwhite-
+                          b1*log(pop)-
+                          b2*pop_male/pop-
+                          b3*median_age-
+                          b4*over_18/pop-
+                          b5*over_65/pop-
+                          b6*pct_female_hh-
+                          b7*hh_size-
+                          b8*pct_rental-
+                          b9*pop_dens)*6))*
+                (loglight_tm1-loglight_t1),
+            data=df1, start=list(l=.9, g=.9,
+                                b1=.9, b2=.9, b3=.9, b4=.9,
+                                b5=.9, b6=.9, b7=.9, b8=.9, b9=.9))
+summary(g6.c)
+
+g9.c <- nls(g10 ~ (1-exp(-(l-g*pct_nonwhite-
+                          b1*log(pop)-
+                          b2*pop_male/pop-
+                          b3*median_age-
+                          b4*over_18/pop-
+                          b5*over_65/pop-
+                          b6*pct_female_hh-
+                          b7*hh_size-
+                          b8*pct_rental-
+                          b9*pop_dens)*9))*
+                (loglight_tm1-loglight_t1),
+            data=df1, start=list(l=.9, g=.9,
+                                b1=.9, b2=.9, b3=.9, b4=.9,
+                                b5=.9, b6=.9, b7=.9, b8=.9, b9=.9))
+summary(g9.c)
+
+
+
+### Detrend
+### TBD
