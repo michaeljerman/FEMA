@@ -1,0 +1,500 @@
+plot(dis_counties)
+q()
+n
+head(df.census)
+colnames(df)
+head(df.census)
+head(df)
+summary(df)
+summary(df.census)
+head(df.census[is.na(df.census$pop_2010),])
+q()
+n
+df
+head(df)
+summary(df)
+storm_dates
+summary(df1)
+class(df1$dis_date)
+class(as.Date(df1$dis_date))
+head(as.Date(df1$dis_date))
+as.Date("2013-08-01") > as.Date(df1$dis_date)[1]
+as.Date("2003-08-01") > as.Date(df1$dis_date)[1]
+as.Date("2013-08-02") > as.Date(df1$dis_date)[1]
+as.Date("2013-07-02") > as.Date(df1$dis_date)[1]
+as.Date("2012-07-02") > as.Date(df1$dis_date)[1]
+as.Date("2012-08-02") > as.Date(df1$dis_date)[1]
+colnames(df)
+colnames(df1)
+summary(df1$date)
+summary(lm1)
+storm_dates[1]
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+head(df1)
+head(df1)
+summary(lm1)
+summary(lm1)
+summary(df1)
+summary(df1)
+summary(lm1)
+summary(df1)
+summary(lm1)
+storm_dates[2]
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+head(df1)
+summary(lm1)
+head(df1)
+summary(df1)
+summary(df1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+month(storm_dates[1])
+install.packages("lubridate")
+library(lubridate)
+df1$date[1]
+month(df1$date[1])
+t <- df1$date[1]
+month(t) <- month(t) + 13
+t
+month(t) - month(df1$date[1])
+month(t) <- month(df1$date[1]) + 13
+t
+t <- df1$date[1]
+month(t) <- month(df1$date[1]) + 13
+t
+month(t) - month(df1$date[1])
+interval(t, df1$date[1])
+interval(t, df1$date[1]) %/% months(1)
+interval(t, df1$date[1]) %>% months(1)
+interval(t, df1$date[1]) %/% months(1)
+)
+head(df1)
+year(df1$date[1])
+month(df1$date[1])
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(df1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(df1)
+summary(df1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+summary(lm1)
+q()
+n
+head(df.fema)
+colnames(df.fema)
+colnames(df.fema)
+head(df.fema$COUNTYFP)
+head(df.fema$STATEFP)
+head(df.fema$date)
+colnames(df)
+summary(df)
+head(df[!is.na(df$incidentType), c("incidentType", "state", "incidentName")])
+head(df[!is.na(df$incidentType), c("incidentType", "state", "title")])
+head(df[!is.na(df$incidentType), c("incidentType", "state", "title", "date")])
+q()
+n
+colnames(df)
+head(df2)
+head(df2$ldiff)
+summary(lm2)
+colnames(df2)
+head(df1m)
+head(df1m[,c("ldiff", "init_light")]
+)
+head(df1m[,24:28])
+head(df1m[,24:29])
+head(df1)
+head(df1[,18:21])
+colnames(df)
+q()
+n
+setwd("~/Downloads")
+t <- read.csv("tract.csv", colClasses(".geo"="NULL"))
+t <- read.csv("tract.csv", colClasses=c(".geo"="NULL"))
+colnames(t)
+rm(t)
+gc()
+install.packages("data.table")
+library(data.table)
+t <- fread("tract.csv", colClasses=c(".geo"="NULL"))
+install.packages("bit64")
+class(t)
+head(t)
+colnames(t)
+q()
+n
+install.packages("rgeos")
+rm(df.gg)
+gc()
+gc()
+gc()
+rm(df.gg)
+gc()
+gc()
+q()
+n
+gc()
+gc()
+gc()
+gc()
+colnames(df.gg)
+head(df.gg$STATEFP)
+summary(df.gg$state)
+unique(df.gg$state)
+colnames(df.fema)
+head(df.fema(STATEFP__
+)))
+head(df.fema(STATEFP))
+head(df.fema$STATEFP)
+head(df[,c("state", "STATEFP", "COUNTYFP")])
+gc()
+head(df[,c("state", "STATEFP", "COUNTYFP", "dis_date")])
+colnames(df)
+head(df[,c("state", "STATEFP", "COUNTYFP", "dis_date", "title")])
+head(df[,c("state", "STATEFP", "COUNTYFP", "dis_date", "title", "disasterNumber")])
+head(repeated(df))
+head(is.repeated(df))
+head(df[,c("state", "STATEFP", "COUNTYFP", "dis_date", "title", "X2018.01.01")])
+head(df.state)
+head(df[,c("state", "STATEFP", "COUNTYFP", "dis_date", "title", "X2018.01.01")])
+gc()
+q()
+n
+colnames(df.fema)
+head(df.fema)
+q()
+n
+gc()
+class(df.fema$date)
+class(df.gg$date)
+head(df.gg$date)
+q()
+n
+rm(df.gg)
+gc()
+q()
+n
+q()
+n
+colnames(df.fema)
+q()
+n
+q()
+n
+gc()
+dim(df)
+colnames(df)
+summary(df$disasterType)
+summary(df$incidentType)
+unique(df$state[df$incidentType=="Vocano"])
+unique(df$STATEFP[df$incidentType=="Vocano"])
+unique(df$state[df$incidentType=="Volcano"])
+unique(df$STATEFP[df$incidentType=="Volcano"])
+gc()
+q()
+n
+colnames(df)
+unique(df$incidentType)
+q()
+n
+dim(df.fema)
+unique(df.fema$incidentType)
+gc()
+dim(df.tract)
+dim(df.fema)
+dim(df)
+colnames(df)
+head(df[!is.na(df$incidentType),c("GEOID10", "STATEFP", "COUNTYFP", "date", "incidentType")])
+df[!is.na(df$incidentType),c("GEOID10", "STATEFP", "COUNTYFP", "date", "incidentType")][1:50]
+df[!is.na(df$incidentType),c("GEOID10", "STATEFP", "COUNTYFP", "date", "incidentType")][1:50,]
+q()
+n
+)
+colnames(df)
+dim(df.growth)
+dim(df)
+dis_dates
+)
+gc()
+t <- growth_fun(dis_dates[1])
+t <- growth_fun(dis_dates[1])
+t <- growth_fun(dis_dates[1])
+dim(t)
+dim(df)
+unique(df$incidentType)
+dis_dates
+t <- growth_fun(dis_dates[1])
+dim(t)
+dim(t)
+d <- dis_dates[1]
+d
+year(d)
+year(d) + 1
+growth_fun <- function(d){
+    counties <- unique(df$COUNTYFP[df$date == d &
+                                   df$incidentType %in% storms])
+
+    df.sub <- df %>%
+        filter(COUNTYFP %in% counties,
+               year(date) <= year(d) + 1 &
+               year(date) >= year(d) - .... [TRUNCATED] 
+NA %in% storms
+d + 12
+d
+months(d) + 12
+months(d) + 12
+class(d)
+d <- dis_dates[1]
+months(d) + 12
+d
+class(d)
+month(d)
+month(d) + 12
+t <- d
+month(t) <- month(t) + 13
+t
+year(t) <- yeaer(t) + 13
+year(t) <- year(t) + 13
+t
+t <- growth_fun(dis_dates[1](
+))
+t <- growth_fun(dis_dates[1])
+class(df$date)
+q()
+n
+d <- dis_dates[1]
+t <- growth_fun(d)
+dim(df.sub)
+range(df.sub$date)
+head(df.sub)
+head(df.sub[,"growth"])
+head(df.sub[,c("tau", "growth")])
+dim(t)
+length(storm_list)
+length(dis_dates)
+library(data.table)
+fwrite
+?fwrite
+gc()
+q()
+n
+dim(df1)
+colnames(df1)
+colnames(df1)
+colnames(df1)
+summary(df1)
+summary(lm1)
+summary(lm2)
+q()
+n
+gc()
+gc()
+q()
+n
+gc()
+install.packages("pbapply")
+install.packages("data.table")
+class(df$date)
+class(df$date)
+class(df$date)
+head(df$date)
+gc()
+dis_dates
+gc()
+gc()
+q()
+n
+q()
+n
+dir()
+colnames(df.tract)
+gc()
+head(df.tract$Shape_Area)
+summary(df.tract$Shape_Area)
+summary(df.tract$ALAND10)
+df.tract$ALAND10 + df.tract$AWATER10
+df.tract$ALAND10[1] + df.tract$AWATER10[1]
+df.tract$Shape_Area[1]
+(df.tract$ALAND10[1] + df.tract$AWATER10[1])/1000000
+rm(df.tract)
+gc()
+q()
+n
+rm(df)
+gc()
+q()
+n
+gc()
+summary(df$dis)
+summary(df$dis_date)
+head(df)
+gc()
+q()
+n
+gc()
+1 == T
+warnings()
+summary(df1$dis_tract)
+warnings()
+mean(df1$pct_nonwhite)
+mean(df1$pct_nonwhite, na.rm=T)
+-0.5558*.4 + 1.6961*.4^2 - 1.3478*.4^3
+quantile(df1$pct_nonwhite, na.rm=T)
+-0.5558*.68 + 1.6961*.68^2 - 1.3478*.68^3
+)
+hist(unique(df1$pct_nonwhite))
+quantile(unique(df1$pct_nonwhite))
+quantile(unique(df1$pct_nonwhite), na.rm=T)
+quantile(unique(df1$pct_nonwhite), na.rm=T)
+x <- 0.4
+1.53674 -2*7.66304*x + 13*3*x^2 - 7.09*4*x^3
+x <- 0.6
+1.53674 -2*7.66304*x + 13*3*x^2 - 7.09*4*x^3
+x <- 0.2
+1.53674 -2*7.66304*x + 13*3*x^2 - 7.09*4*x^3
+colnames(df1)
+q()
+n
+q()
+n
+q()
+n
+install.packages("nls")
+library(stats)
+x <- randn(100)
+x <- rnorm(100)
+l <- rnorm(100)
+ystar <- rnorm(100)
+y0 <- rnorm(100)
+g <- 1
+yt <- rnorm(100)
+y <- yt - y0
+yt <- -(1-exp(-(l + g*x)))*ln0 + (1-exp(-(l+g*x)))*ystar + y0
+yt <- -(1-exp(-(l + g*x)))*y0 + (1-exp(-(l+g*x)))*ystar + y0
+plot(yt-y0, y0)
+y <- yt-y0
+l <- 2
+yt <- -(1-exp(-(l + g*x)))*y0 + (1-exp(-(l+g*x)))*ystar + y0
+y <- yt-y0
+plot(y, y0)
+test <- nls(y ~ -(1-exp(-(l+g*x)))*y0 + (1-exp(-(l+g*x)))*ystar)
+test <- nls(y ~ -(1-exp(-(l+g*x)))*y0 + (1-exp(-(l+g*x)))*ystar, start=list(l=1,g=1))
+test <- nls(y ~ -(1-exp(-(l+g*x)))*y0 + (1-exp(-(l+g*x)))*ystar, start=list(l=1,g=2))
+test <- nls(y ~ -(1-exp(-(l+g*x)))*y0 + (1-exp(-(l+g*x)))*ystar, start=list(l=2,g=1))
+test <- nls(y ~ -(1-exp(-(l+g*x)))*y0 + (1-exp(-(l+g*x)))*ystar, start=list(l=2,g=1), algorithm="plinear")
+plot(y[x>0], y0[x>0])
+plot(y[x<0], y0[x<0])
+plot(y0[x>0], y[x>0], xlim=range(y0), ylim=range(y), col="blue")
+par(new=T)
+plot(y0[x<0], y[x<0], xlim=range(y0), ylim=range(y), col="red")
+g
+l
+l <- 0.1
+g <- 0.01
+yt <- -(1-exp(-(l + g*x)))*y0 + (1-exp(-(l+g*x)))*ystar + y0
+plot(y0[x<0], y[x<0], xlim=range(y0), ylim=range(y), col="red")
+plot(y0[x>0], y[x>0], xlim=range(y0), ylim=range(y), col="blue")
+y <- yt-y0
+plot(y0[x<0], y[x<0], xlim=range(y0), ylim=range(y), col="red")
+par(new=T)
+plot(y0[x>0], y[x>0], xlim=range(y0), ylim=range(y), col="blue")
+test <- nls(y ~ -(1-exp(-(l+g*x)))*y0 + (1-exp(-(l+g*x)))*ystar, start=list(l=2,g=1), algorithm="plinear")
+test <- nls(y ~ -(1-exp(-(l+g*x)))*y0 + (1-exp(-(l+g*x)))*ystar, start=list(l=2,g=1))
+test <- nls(y ~ -(1-exp(-(l+g*x)))*y0 + (1-exp(-(l+g*x)))*ystar, start=list(l=2,g=1), algorithm="port")
+test <- nls(y ~ -(1-exp(-(l+g*x)))*y0 + (1-exp(-(l+g*x)))*ystar, start=list(l=2,g=1), algorithm="port", trace=T)
+test <- nls(y ~ -(1-exp(-(l+g*x)))*y0 + (1-exp(-(l+g*x)))*ystar, start=list(l=2,g=1), trace=T)
+y <- yt-y0 + rnorm(100)
+test <- nls(y ~ -(1-exp(-(l+g*x)))*y0 + (1-exp(-(l+g*x)))*ystar, start=list(l=2,g=1), trace=T)
+test
+summary(test)
+y <- yt-y0 + rnorm(100)*.1
+test <- nls(y ~ -(1-exp(-(l+g*x)))*y0 + (1-exp(-(l+g*x)))*ystar, start=list(l=2,g=1), trace=T)
+summary(test)
+g <- .1
+yt <- -(1-exp(-(l + g*x)))*y0 + (1-exp(-(l+g*x)))*ystar + y0
+y <- yt-y0 + rnorm(100)*.1
+test <- nls(y ~ -(1-exp(-(l+g*x)))*y0 + (1-exp(-(l+g*x)))*ystar, start=list(l=2,g=1), trace=T)
+g <- 0
+yt <- -(1-exp(-(l + g*x)))*y0 + (1-exp(-(l+g*x)))*ystar + y0
+y <- yt-y0 + rnorm(100)*.1
+test <- nls(y ~ -(1-exp(-(l+g*x)))*y0 + (1-exp(-(l+g*x)))*ystar, start=list(l=2,g=1), trace=T)
+g <- 0
+summary(test)
+setwd("~/Downloads/")
+library(sf)
+install.packages("sf")
+install.packages("sf")
+library(sf)
+setwd("cb_2017_us_zcta510_500k")
+dir()
+z <- st_read("cb_2017_us_zcta510_500k.shp")
+names(z)
+head(z)
+length(unique(z$GEOID10))
+length(unique(z$ZCTA5CE10))
+plot(z[1:500,])
+plot(z[1:500,]["GEOID10"])
+plot(z[1:10000,]["GEOID10"])
+hist(z$ALAND10)
+hist(log(z$ALAND10))
+q()
+n
+colnames(df)
+library(stargazer)
+stargazer(g1, type="text")
+q()
+n
+colnames(df)
+summary(df)
+summary(df1)
+summary(df1)
+summary(df)
+?nls
+?nls.control
+summary(g1)
+summary(g1)
+q()
+n
+q()
+n

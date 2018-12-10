@@ -1,0 +1,109 @@
+library(tidyverse)
+library(lfe)
+library(rgdal)
+library(rgeos)
+library(data.table)
+library(pbapply)
+
+df.state <- read.csv("data/state.txt", sep="|",
+                     colClasses="character") %>%
+    rename(STATEFP = STATE, state=STUSAB) %>%
+    select(STATEFP, state)
+
+disasters <- c("Hurricane", "Severe Storm(s)", "Flood",
+               "Severe Ice Storm", "Snow", "Earthquake",
+               "Volcano", "Coastal Storm")
+
+df.fema <- fread("data/DisasterDeclarationsSummaries.csv",
+                    colClasses=c("state"="character")) %>%
+    filter(!is.na(placeCode), incidentType %in% disasters) %>%
+    filter(substr(as.character(placeCode), 1,2)=="99") %>%
+    mutate(COUNTYFP = substr(as.character(placeCode), 3,5),
+           date = as.Date(paste0(substr(incidentBeginDate, 1, 7),
+                                     "-01"), "%Y-%m-%d")) %>%
+    left_join(df.state) %>%
+    group_by(STATEFP, COUNTYFP, date) %>%
+    summarize(disasterType = disasterType[1],
+              incidentType = incidentType[1],
+              title = title[1]) 
+
+df.tract <- fread("~/Downloads/tract.csv",
+                     colClasses=c(".geo"="NULL",
+                                  "GEOID10"="character")) %>%
+    rename(pop = DP0010001,
+           pop_male = DP0010020,
+           median_age = DP0020001,
+           over_18 = DP0040001,
+           over_65 = DP0070001,
+           pop_white = DP0080003,
+           pop_black = DP0080004,
+           pop_native = DP0080005,
+           pop_asian = DP0080006,
+           pop_hispanic = DP0100002,
+           pop_white_nonhisp =  DP0110011,
+           female_households =  DP0130008,
+           households =  DP0130001,
+           household_size = DP0160001,
+           housing_units = DP0210001,
+           rented_units = DP0210003) %>% 
+    mutate(STATEFP = substr(GEOID10, 1, 2),
+           COUNTYFP = substr(GEOID10, 3, 5),
+           pct_male = pop_male/pop,
+           pct_under18 = 1-(over_18/pop),
+           pct_over65 = (over_65/pop),
+           pct_nonwhite = 1-(pop_white_nonhisp/pop),
+           pct_black = pop_black/pop,
+           pct_hisp = pop_hispanic/pop,
+           pct_female_hh = female_households/households,
+           pct_rented = rented_units/housing_units,
+           pop_dens = 1000000*pop/ALAND10) %>%
+    select(GEOID10, STATEFP, COUNTYFP, "2012-04-01":"2018-05-01",
+           pop, pop_male, median_age, pct_under18, pct_over65,
+           pct_nonwhite, pct_black, pct_hisp, pct_female_hh,
+           pct_rented, pop_dens)
+
+dis_dates <- unique(df.fema$date)
+dis_dates <- dis_dates[dis_dates > as.Date("2012-04-01")]
+    
+minus_fun <- function(d, t, df){
+    if (length(df[[as.character(d-months(t))]]) > 0){
+        out <- df[[as.character(d-months(t))]]
+    } else {
+        out <- rep(NA, dim(df)[1])
+    }
+    return(out)
+}
+
+plus_fun <- function(d, t, df){
+    if (length(df[[as.character(d+months(t))]]) > 0){
+        out <- df[[as.character(d+months(t))]]
+    } else {
+        out <- rep(NA, dim(df)[1])
+    }
+    return(out)
+}
+
+tau_fun <- function(d, df){
+    tau_m <- lapply(12:1, function(t) minus_fun(d, t, df))
+    tau_p <- lapply(0:12, function(t) plus_fun(d, t, df))
+    df.tau_m <- do.call(cbind, tau_m) %>%
+        as.data.frame()
+    df.tau_p <- do.call(cbind, tau_p) %>%
+        as.data.frame()
+    colnames(df.tau_m) <- paste0("tau_m", 12:1)
+    colnames(df.tau_p) <- paste0("tau_p", 0:12)
+    controls <- df[,c(3, 7, 82:92)]
+    return(cbind(df.tau_m, df.tau_p, controls))
+}
+
+date_fun <- function(d){
+    df.fema.d <- df.fema %>%
+        filter(date == d) %>%
+        left_join(df.tract)
+    df <- tau_fun(d, df.fema.d)
+    return(df)
+}
+
+df.list <- pblapply(dis_dates, date_fun, cl=3)
+df <- do.call(rbind, df.list)
+    
