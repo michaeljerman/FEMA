@@ -1,16 +1,15 @@
 library(tidyverse)
 library(lfe)
 library(lubridate)
-library(pbapply)
 library(data.table)
-
+library(stargazer)
 
 df <- fread("data/big_files/viirs_tract_fema.csv",
                colClasses=c("GEOID10"="character",
                             "STATEFP" = "character",
                             "COUNTYFP" = "character")) 
 
-g.samp <- sample(unique(df$GEOID10), 1000)
+g.samp <- sample(unique(df$GEOID10), 10000)
 
 df1 <- df %>%
     filter(GEOID10 %in% g.samp, light > 0) %>%
@@ -25,62 +24,165 @@ df1 <- df %>%
            month = as.factor(month(date)),
            year = as.factor(year(date)),
            tau = (interval(dis_date, date) %/% months(1)),
-           post5 = ifelse(tau >= 1 & tau <= 5, 1, 0),
-           post10 = ifelse(tau >= 1 & tau <= 10, 1, 0),
-           taum1 = as.factor(ifelse(tau==-1, 1, 0)),
-           tau0 = as.factor(ifelse(tau==0, 1, 0)),
-           tau1 = as.factor(ifelse(tau==1, 1, 0)),
-           tau2 = as.factor(ifelse(tau==2, 1, 0)),
-           tau3 = as.factor(ifelse(tau==3, 1, 0)),
-           tau4 = as.factor(ifelse(tau==4, 1, 0)),
-           tau5 = as.factor(ifelse(tau==5, 1, 0))) %>%
+           t = (interval(date, "2012-04-01") %/% months(1))) %>% 
     ungroup() %>%
     mutate(pct_nonwhite = (1-pop_white_nonhisp/pop),
            pct_black = (pop_black/pop),
            pct_hisp = (pop_hispanic/pop),
-           pct_adult = (over_18/pop),
+           pct_child = (1-over_18/pop),
            pct_retired = (over_65/pop),
            pct_male = (pop_male/pop),
            pct_rental = (rented_units/housing_units),
            pct_femaleHouse = (female_households/households),
            loglight = log(light),
            loglightpercap = log(light/pop),
-           logdens = log(pop/ALAND10),
-           nonwhite_p50 = ifelse(pct_nonwhite > 0.31, 1, 0),
-           nonwhite_p75 = ifelse(pct_nonwhite > 0.66, 1, 0),
-           nonwhite_p25 = ifelse(pct_nonwhite > 0.13, 1, 0))
+           logdens = log(pop/ALAND10))
 
-lm1 <- felm(loglight ~ nonwhite_p50 + post5 + post5:nonwhite_p50 |
-                         0 | 0 | GEOID10, data=df1)
-summary(lm1)
+lm1 <- felm(loglight ~
+                I((tau==-5)*pct_nonwhite) +
+                I((tau==-4)*pct_nonwhite) +
+                I((tau==-3)*pct_nonwhite) +
+                I((tau==-2)*pct_nonwhite) +
+                I((tau==-1)*pct_nonwhite) +
+                I((tau==0)*pct_nonwhite) +
+                I((tau==1)*pct_nonwhite) +
+                I((tau==2)*pct_nonwhite) +
+                I((tau==3)*pct_nonwhite) +
+                I((tau==4)*pct_nonwhite) +
+                I((tau==5)*pct_nonwhite) +
+                I((tau==6)*pct_nonwhite) +
+                I((tau==7)*pct_nonwhite) +
+                I((tau==8)*pct_nonwhite) +
+                I((tau==9)*pct_nonwhite) +
+                I((tau==10)*pct_nonwhite) +
+                I((tau==11)*pct_nonwhite) +
+                I((tau==12)*pct_nonwhite) |
+                factor(month):factor(GEOID10) + factor(tau)|
+                0 | GEOID10 + date, data=df1)
 
-lm2 <- felm(loglight ~  post5 + post5:nonwhite_tract |
-                         factor(GEOID10) | 0 | GEOID10, data=df1)
-summary(lm2)
+lm2 <- felm(loglight ~
+                I((tau==-5)*pct_nonwhite) +
+                I((tau==-4)*pct_nonwhite) +
+                I((tau==-3)*pct_nonwhite) +
+                I((tau==-2)*pct_nonwhite) +
+                I((tau==-1)*pct_nonwhite) +
+                I((tau==0)*pct_nonwhite) +
+                I((tau==1)*pct_nonwhite) +
+                I((tau==2)*pct_nonwhite) +
+                I((tau==3)*pct_nonwhite) +
+                I((tau==4)*pct_nonwhite) +
+                I((tau==5)*pct_nonwhite) +
+                I((tau==6)*pct_nonwhite) +
+                I((tau==7)*pct_nonwhite) +
+                I((tau==8)*pct_nonwhite) +
+                I((tau==9)*pct_nonwhite) +
+                I((tau==10)*pct_nonwhite) +
+                I((tau==11)*pct_nonwhite) +
+                I((tau==12)*pct_nonwhite) |
+                factor(month):factor(GEOID10) + factor(tau) +
+                factor(COUNTYFP):factor(year) |
+                0 | GEOID10 + date, data=df1)
 
-lm3 <- felm(loglight ~  post5 + post5:nonwhite_tract |
-                         factor(GEOID10):month | 0 | GEOID10, data=df1)
-summary(lm3)
+lm3 <- felm(loglight ~
+                I((tau==-5)*pct_nonwhite) +
+                I((tau==-4)*pct_nonwhite) +
+                I((tau==-3)*pct_nonwhite) +
+                I((tau==-2)*pct_nonwhite) +
+                I((tau==-1)*pct_nonwhite) +
+                I((tau==0)*pct_nonwhite) +
+                I((tau==1)*pct_nonwhite) +
+                I((tau==2)*pct_nonwhite) +
+                I((tau==3)*pct_nonwhite) +
+                I((tau==4)*pct_nonwhite) +
+                I((tau==5)*pct_nonwhite) +
+                I((tau==6)*pct_nonwhite) +
+                I((tau==7)*pct_nonwhite) +
+                I((tau==8)*pct_nonwhite) +
+                I((tau==9)*pct_nonwhite) +
+                I((tau==10)*pct_nonwhite) +
+                I((tau==11)*pct_nonwhite) +
+                I((tau==12)*pct_nonwhite) +
+                I((tau==-5)*median_age) +
+                I((tau==-4)*median_age) +
+                I((tau==-3)*median_age) +
+                I((tau==-2)*median_age) +
+                I((tau==-1)*median_age) +
+                I((tau==0)*median_age) +
+                I((tau==1)*median_age) +
+                I((tau==2)*median_age) +
+                I((tau==3)*median_age) +
+                I((tau==4)*median_age) +
+                I((tau==5)*median_age) +
+                I((tau==6)*median_age) +
+                I((tau==7)*median_age) +
+                I((tau==8)*median_age) +
+                I((tau==9)*median_age) +
+                I((tau==10)*median_age) +
+                I((tau==11)*median_age) +
+                I((tau==12)*median_age) +
+                I((tau==-5)*pct_male) +
+                I((tau==-4)*pct_male) +
+                I((tau==-3)*pct_male) +
+                I((tau==-2)*pct_male) +
+                I((tau==-1)*pct_male) +
+                I((tau==0)*pct_male) +
+                I((tau==1)*pct_male) +
+                I((tau==2)*pct_male) +
+                I((tau==3)*pct_male) +
+                I((tau==4)*pct_male) +
+                I((tau==5)*pct_male) +
+                I((tau==6)*pct_male) +
+                I((tau==7)*pct_male) +
+                I((tau==8)*pct_male) +
+                I((tau==9)*pct_male) +
+                I((tau==10)*pct_male) +
+                I((tau==11)*pct_male) +
+                I((tau==12)*pct_male) +
+                I((tau==-5)*pct_rental) +
+                I((tau==-4)*pct_rental) +
+                I((tau==-3)*pct_rental) +
+                I((tau==-2)*pct_rental) +
+                I((tau==-1)*pct_rental) +
+                I((tau==0)*pct_rental) +
+                I((tau==1)*pct_rental) +
+                I((tau==2)*pct_rental) +
+                I((tau==3)*pct_rental) +
+                I((tau==4)*pct_rental) +
+                I((tau==5)*pct_rental) +
+                I((tau==6)*pct_rental) +
+                I((tau==7)*pct_rental) +
+                I((tau==8)*pct_rental) +
+                I((tau==9)*pct_rental) +
+                I((tau==10)*pct_rental) +
+                I((tau==11)*pct_rental) +
+                I((tau==12)*pct_rental) +
+                I((tau==-5)*pct_femaleHouse) +
+                I((tau==-4)*pct_femaleHouse) +
+                I((tau==-3)*pct_femaleHouse) +
+                I((tau==-2)*pct_femaleHouse) +
+                I((tau==-1)*pct_femaleHouse) +
+                I((tau==0)*pct_femaleHouse) +
+                I((tau==1)*pct_femaleHouse) +
+                I((tau==2)*pct_femaleHouse) +
+                I((tau==3)*pct_femaleHouse) +
+                I((tau==4)*pct_femaleHouse) +
+                I((tau==5)*pct_femaleHouse) +
+                I((tau==6)*pct_femaleHouse) +
+                I((tau==7)*pct_femaleHouse) +
+                I((tau==8)*pct_femaleHouse) +
+                I((tau==9)*pct_femaleHouse) +
+                I((tau==10)*pct_femaleHouse) +
+                I((tau==11)*pct_femaleHouse) +
+                I((tau==12)*pct_femaleHouse) |
+                factor(month):factor(GEOID10) + factor(tau) +
+                factor(COUNTYFP):factor(year) |
+                0 | GEOID10 + date, data=df1)
 
-lm4 <- felm(loglight ~  post5 + post5:nonwhite_tract |
-                         factor(GEOID10):factor(month) + factor(COUNTYFP):factor(year) | 0 | GEOID10 + date, data=df1)
-summary(lm4)
-
-lm5 <- felm(loglight ~  post5 + post5:pct_nonwhite |
-                         factor(GEOID10):factor(month) + factor(COUNTYFP):factor(year) | 0 | GEOID10 + date, data=df1)
-summary(lm5)
-
-lm6 <- felm(loglight ~  post5 + post5:pct_nonwhite + I(post5*pct_nonwhite^2) +
-                I(post5*pct_nonwhite^3) + I(post5*pct_nonwhite^4) | 
-                         factor(GEOID10):factor(month) + factor(COUNTYFP):factor(year) | 0 | GEOID10 + date, data=df1)
-summary(lm6)
 
 
-lm7 <- felm(loglight ~ post5 + post5:pct_nonwhite + post5:median_age + post5:household_size + post5:ALAND10 + post5:pct_adult + post5:pct_retired + post5:pct_male + post5:pct_rental + post5:pct_femaleHouse |
-                factor(GEOID10):factor(month) + factor(COUNTYFP):factor(year) | 0 | GEOID10 + date, data=df1)
-summary(lm7)
 
-lm8 <- felm(loglight ~  taum1 + tau0 + tau1 + tau2 + tau3 + tau4 + tau5 +
-                taum1:nonwhite_p50 + tau0:nonwhite_p50 + tau1:nonwhite_p50 + tau2:nonwhite_p50 + tau3:nonwhite_p50 + tau4:nonwhite_p50 + tau5:nonwhite_p50  |
-                         factor(GEOID10):factor(month) + factor(COUNTYFP):factor(year) | 0 | GEOID10 + date, data=df1)
-summary(lm8)
+stargazer(lm1,# lm2, lm3,
+          type="text",
+          keep="*pct_nonwhite*",
+          covariate.labels=paste0("tau=", seq(-5,12)))
+
