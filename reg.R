@@ -9,10 +9,11 @@ df <- fread("data/big_files/viirs_tract_fema.csv",
                             "STATEFP" = "character",
                             "COUNTYFP" = "character")) 
 
-g.samp <- sample(unique(df$GEOID10), 10000)
+## g.samp <- sample(unique(df$GEOID10), 10000)
 
 df1 <- df %>%
-    filter(GEOID10 %in% g.samp, light > 0) %>%
+    filter(light>0) %>% 
+    ## filter(GEOID10 %in% g.samp, light > 0) %>%
     mutate(dis = !is.na(incidentType),
            date = as.Date(date)) %>% 
     group_by(GEOID10) %>%
@@ -37,6 +38,8 @@ df1 <- df %>%
            loglight = log(light),
            loglightpercap = log(light/pop),
            logdens = log(pop/ALAND10))
+
+fwrite(df1, "data/levels.csv")
 
 lm1 <- felm(loglight ~
                 I((tau==-5)*pct_nonwhite) +
