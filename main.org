@@ -1,0 +1,82 @@
+#+latex_header: \usepackage{fullpage} 
+#+options: toc:nil num:nil 
+#+title: Race and Recovery from Natural Disasters
+#+date: \today
+#+author: Michael Jerman
+
+# org edit source: C-c '
+
+# to export r code
+# #+begin_src R :exports results
+# print(2+2)
+# #+end_src
+
+
+* Model
+
+* Estimation
+** Within County
+
+test
+
+
+#+BEGIN_SRC R :file test23.png :results value graphics :session :exports results
+plot(x, y)
+#+END_SRC 
+
+#+RESULTS:
+[[file:test23.png]]
+
+
+
+
+#+BEGIN_SRC R :results latex :file XXX3.tex :session :exports none 
+  library(stargazer)
+  x <- rnorm(50)
+  y <- 2 + 3*x + rnorm(50)*.1
+  l <- lm(y~x)
+  stargazer(l)
+#+END_SRC 
+
+#+RESULTS:
+#+BEGIN_LaTeX
+[[file:XXX3.tex]]
+#+END_LaTeX
+
+#+include: XXX3.tex src latex
+
+** Border Discontinuity
+
+** Convergence
+
+
+#+BEGIN_SRC R :results value :exports results :session 
+library(stargazer)
+  x <- rnorm(50)
+  y <- 2 + 3*x + rnorm(50)*.1
+  l <- lm(y~x)
+  stargazer(l, type="text")
+#+END_SRC 
+
+#+RESULTS:
+|                                                 |
+| =============================================== |
+| Dependent variable:                             |
+| ---------------------------                     |
+| y                                               |
+| ----------------------------------------------- |
+| x                            3.004***           |
+| (0.010)                                         |
+|                                                 |
+| Constant                     1.993***           |
+| (0.010)                                         |
+|                                                 |
+| ----------------------------------------------- |
+| Observations                    50              |
+| R2                             0.999            |
+| Adjusted R2                    0.999            |
+| Residual Std. Error       0.072 (df = 48)       |
+| F Statistic         94,173.200*** (df = 1; 48)  |
+| =============================================== |
+| Note:               *p<0.1; **p<0.05; ***p<0.01 |
+

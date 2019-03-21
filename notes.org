@@ -24,3 +24,9 @@ $$\log(light_{c\tau}) = \beta_\tau \%black_c + \alpha_c + \psi_\tau + \varepsilo
 ** All storms
 $\tau = 0$ at date of storm
 $$\log(light_{cs\tau}) = \beta_\tau \%black_c + \alpha_{cs} + \psi_{s\tau} + \varepsilon_{cs\tau}$$
+
+* Abstract
+Race, Government Assistance, and Recovery from Natural Disasters
+
+Accusations of racial bias in federal disaster assistance programs often follow high-profile natural disasters. I describe the empirical relationship between census-tract level demographic characteristics and recovery from natural disasters at a national level using high-resolution nighttime light data measured by the Visible Infrared Imaging Radiometer Suite onboard the Suomi NPP satellite. I find that within counties designated a disaster area by the Federal Emergency Management Agency, census tracts with larger non-white populations recover more slowly than census tracts with smaller non-white populations, even when controlling for a wide range of tract-level demographic and economic characteristics. I show that these results are consistent with a simple neoclassical growth model where local disaster relief allocations (in the form of capital investments) are inversely related to the percentage of non-white residents in the region.
+
