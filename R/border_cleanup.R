@@ -96,8 +96,10 @@ df.border <- sf.border %>%
     select(-geography) %>%
     as.dataframe()
 
-st_write(sf.border, dsn = "data/border_tracts", layer="border_tracts",
-         driver="ESRI Shapefile")
+## st_write(sf.border, dsn = "data/border_tracts", layer="border_tracts",
+##          driver="ESRI Shapefile")
+
+fwrite(df.border, "data/border_tracts.csv")
 
 
 
