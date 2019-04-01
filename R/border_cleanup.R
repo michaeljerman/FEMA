@@ -92,6 +92,10 @@ border_fun <- function(d){
 df.border.list <- pblapply(disDates, border_fun, cl=8)
 sf.border <- do.call(rbind, df.border.list)
 
+df.border <- sf.border %>%
+    select(-geography) %>%
+    as.dataframe()
+
 st_write(sf.border, dsn = "data/border_tracts", layer="border_tracts",
          driver="ESRI Shapefile")
 
