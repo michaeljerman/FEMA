@@ -2,6 +2,7 @@ library(sf)
 library(tidyverse)
 library(lubridate)
 library(data.table)
+library(pbapply)
 
 
 df.tract <- fread("data/big_files/tract_light_detrend.csv",
@@ -45,86 +46,90 @@ disDates <- disDates[disDates > as.Date("2012-04-01") &
                      disDates < as.Date("2018-05-01")]
 
 
-int.tract <- st_intersects(sf.tract, sf.tract)
-int.county <- st_intersects(sf.county, sf.county)
 
+d <- disDates[51]
 
+border_fun <- function(d){
+    ## Counties
+    d.fema.counties <- df.fema %>%
+        ungroup() %>% 
+        filter(date == d) %>%
+        mutate(statecounty = paste0(STATEFP, COUNTYFP)) %>% 
+        select(statecounty) 
 
-d <- disDates[40]
-## Counties
-d.fema.counties <- df.fema %>%
-    ungroup() %>% 
-    filter(date == d) %>%
-    mutate(statecounty = paste0(STATEFP, COUNTYFP)) %>% 
-    select(statecounty) 
+    d.fema.counties.sf <- sf.county %>%
+        filter(statecounty %in% d.fema.counties$statecounty)
 
-d.fema.counties.sf <- sf.county %>%
-    filter(statecounty %in% d.fema.counties$statecounty)
+    d.int.counties <- st_intersects(d.fema.counties.sf, sf.county) %>% 
+        unlist() %>%
+        unique()
 
-d.int.counties <- st_intersects(d.fema.counties.sf, sf.county) %>% 
-    unlist() %>%
-    unique()
+    d.int.statecounty <- sf.county$statecounty[d.int.counties]
 
-d.int.statecounty <- sf.county$statecounty[d.int.counties]
+    d.border.counties <- d.int.statecounty[!(d.int.statecounty %in% d.fema.counties$statecounty)]
 
-d.border.counties <- d.int.statecounty[!(d.int.statecounty %in% d.fema.counties$statecounty)]
+    d.counties.border <- sf.county %>%
+        filter(statecounty %in% d.border.counties) %>%
+        mutate(FEMA_county = 0, border_county = 1)
 
-d.counties.border <- sf.county %>%
-    filter(statecounty %in% d.border.counties) %>%
-    mutate(FEMA_county = 0, border_county = 1)
+    d.int.counties.fema <- st_intersects(d.counties.border, d.fema.counties.sf) %>%
+        unlist() %>%
+        unique()
 
-d.int.counties.fema <- st_intersects(d.counties.border, d.fema.counties.sf) %>%
-    unlist() %>%
-    unique()
+    d.int.fema.statecounty <- d.fema.counties.sf$statecounty[d.int.counties.fema]
 
-d.int.fema.statecounty <- d.fema.counties.sf$statecounty[d.int.counties.fema]
+    d.counties.border.fema <- sf.county %>%
+        filter(statecounty %in% d.int.fema.statecounty) %>% 
+        mutate(FEMA_county = 1, border_county = 1)
 
-d.counties.border.fema <- sf.county %>%
-    filter(statecounty %in% d.int.fema.statecounty) %>% 
-    mutate(FEMA_county = 1, border_county = 1)
+    d.counties.border.all <- rbind(d.counties.border.fema, d.counties.border)
 
-d.counties.border.all <- rbind(d.counties.border.fema, d.counties.border)
+    ## Tracts
+    d.tract.border.counties <- sf.tract %>%
+        filter(statecounty %in% d.counties.border.all$statecounty) %>%
+        mutate(border_county = 1,
+               FEMA_county = ifelse(statecounty %in% d.int.fema.statecounty, 1, 0))
 
-## Tracts
-d.tract.border.counties <- sf.tract %>%
-    filter(statecounty %in% d.counties.border.all$statecounty) %>%
-    mutate(border_county = 1,
-           FEMA_county = ifelse(statecounty %in% d.int.fema.statecounty, 1, 0))
+    d.tract.fema.counties <- d.tract.border.counties %>%
+        filter(FEMA_county == 1)
 
-d.tract.fema.counties <- d.tract.border.counties %>%
-    filter(FEMA_county == 1)
+    d.tract.nofema.counties <- d.tract.border.counties %>%
+        filter(FEMA_county == 0)
 
-d.tract.nofema.counties <- d.tract.border.counties %>%
-    filter(FEMA_county == 0)
+    d.int.tracts <- st_intersects(d.tract.fema.counties, d.tract.nofema.counties) %>%
+        unlist() %>%
+        unique()
 
-d.int.tracts <- st_intersects(d.tract.fema.counties, d.tract.nofema.counties) %>%
-    unlist() %>%
-    unique()
+    d.int.geoid.nofema <- d.tract.nofema.counties$GEOID10[d.int.tracts]
 
-d.int.geoid.nofema <- d.tract.nofema.counties$GEOID10[d.int.tracts]
+    d.tracts.border.nofema <- d.tract.nofema.counties %>%
+        filter(GEOID10 %in% d.int.geoid.nofema) %>%
+        mutate(FEMA_county = 0,
+               border_tract = 1)
 
-d.tracts.border.nofema <- d.tract.nofema.counties %>%
-    filter(GEOID10 %in% d.int.geoid.nofema) %>%
-    mutate(FEMA_county = 0,
-           border_tract = 1)
+    d.int.tracts.fema <- st_intersects(d.tract.nofema.counties, d.tract.fema.counties) %>%
+        unlist() %>%
+        unique()
 
-d.int.tracts.fema <- st_intersects(d.tract.nofema.counties, d.tract.fema.counties) %>%
-    unlist() %>%
-    unique()
+    d.int.geoid.fema <- d.tract.fema.counties$GEOID10[d.int.tracts.fema]
 
-d.int.geoid.fema <- d.tract.fema.counties$GEOID10[d.int.tracts.fema]
+    d.tracts.border.fema <- d.tract.fema.counties %>%
+        filter(GEOID10 %in% d.int.geoid.fema) %>%
+        mutate(FEMA_county = 1,
+               border_tract = 1)
 
-d.tracts.border.fema <- d.tract.fema.counties %>%
-    filter(GEOID10 %in% d.int.geoid.fema) %>%
-    mutate(FEMA_county = 1,
-           border_tract = 1)
+    d.tracts.border.all <- rbind(d.tracts.border.nofema, d.tracts.border.fema) %>%
+        select(GEOID10, FEMA_county, border_tract) %>%
+        left_join(df.tract) %>% 
+        mutate(dis_date = as.Date(d))
+    return(d.tracts.border.all)
+}
 
-d.tracts.border.all <- rbind(d.tracts.border.nofema, d.tracts.border.fema)
+df.border.list <- pblapply(disDates, border_fun, cl=8)
+df.border <- do.call(rbind, df.border.list)
 
+fwrite(df.border, "data/border_tracts.csv")
 
-plot(d.counties.border.all["FEMA_county"])
-
-plot(d.tracts.border.all["FEMA_county"])
 
 
 
