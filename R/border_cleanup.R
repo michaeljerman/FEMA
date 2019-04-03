@@ -93,14 +93,42 @@ df.border.list <- pblapply(disDates, border_fun, cl=8)
 sf.border <- do.call(rbind, df.border.list)
 
 df.border <- sf.border %>%
-    select(-geography) %>%
-    as.dataframe()
+    as.data.frame() %>%
+    select(-geometry) 
 
 ## st_write(sf.border, dsn = "data/border_tracts", layer="border_tracts",
 ##          driver="ESRI Shapefile")
 
 fwrite(df.border, "data/border_tracts.csv")
 
+
+## Merge with light/census data
+
+
+df.border <- fread("data/border_tracts.csv",
+                   colClasses=c("GEOID10"="character")) %>%
+    mutate(dis_date = as.Date(dis_date))
+   
+df.tract <- fread("data/big_files/tract_light_detrend.csv",
+                  colClasses=c("GEOID10"="character",
+                               "STATEFP"="character",
+                               "COUNTYFP"="character")) %>%
+    mutate(date = as.Date(date))
+
+dis_dates <- unique(df.border$dis_date)
+
+tau_fun <- function(d){
+    df.border.d <- df.border %>%
+        filter(dis_date == d) %>%
+        left_join(df.tract) %>%
+        mutate(tau = (interval(d, date) %/% months(1)))
+}
+
+df.list <- pblapply(dis_dates, tau_fun, cl=3)
+
+df <- do.call(rbind, df.list)
+
+fwrite(df, "data/big_files/border_tracts_light.csv")
 
 
 

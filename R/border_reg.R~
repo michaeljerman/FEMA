@@ -1,0 +1,12 @@
+library(tidyverse)
+library(lfe)
+library(data.table)
+library(stargazer)
+
+df1 <- fread("data/big_files/border_tracts_light.csv",
+                            colClasses=c("GEOID10"="character")) %>%
+    filter(tau <= 12 & tau >= -12)
+
+df.fema <- df1 %>%
+    filter(FEMA_tract == 1)
+
