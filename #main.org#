@@ -1,0 +1,122 @@
+#+latex_header: \usepackage{fullpage} 
+#+options: toc:nil num:nil 
+#+title: Race and Recovery from Natural Disasters
+#+date: \today
+#+author: Michael Jerman
+
+# org edit source: C-c '
+
+# to export r code
+# #+begin_src R :exports results
+# print(2+2)
+# #+end_src
+
+
+* Model
+The government responds to natural disasters by providing direct capital investment to the affected area. This investment is modeled as 
+
+$$G = G(K(t)-K^*, x)$$
+
+where $K^*-K(t)$ captures the level of destruction of the capital stock in time $t$ relative to the steady-state level of capital $K^*$. The vector $x$ contains all other factors which may influence government aid, such as policymaker preference or logistics. Given $X$, government aid is assumed to only be made available in areas that have experienced capital destruction as a result of the disaster and is monotonically increasing in the level of destruction:
+
+$$G(0, X) = 0$$
+$$G_{K(t)}(K(t)-K^*, x) < 0$$
+
+Aggregate investment each period after a natural disaster is therefore
+
+$$I(t) = sY(t) + G(K(t) - K^*)$$
+
+Where $Y(t) = A(t)K(t)^\alpha$ is a Cobb-Douglas production function and $s$ is the savings rate. After a disaster, the capital stock evolves according to 
+
+$$\dot{K} = sK(t)^\alpha + G(K(t) - K^*) - \delta K(t).$$ 
+
+The above equation is equivalent to the traditional law of motion from the neoclassical growth model with the addition of the government aid term $G(\cdot)$. Linearizing,
+
+$$\dfrac{\dot{Y}}{Y(t)} = -(\phi - \gamma' x)(\ln Y(t) - \ln Y^*)$$
+
+where $\phi = (1-\alpha)\delta$ and $X\gamma$ is the linearization of $G_{K(t)}(0, X)$
+
+$$G_{K(t)}(0, X) \approx \gamma_1 x_1 + \gamma_2 + x_2 + \dots + \gamma_n x_n = \gamma' x$$
+
+The rate of convergence to the steady-state is $\lambda = (\phi - \gamma' x)$, with $\dfrac{\partial \lambda}{\partial x_i} = - \gamma_i$. A positive coefficient $gamma_i$ means that the variable $x_i$ is negatively correlated with the rate of convergence. Note that the coefficients in $\gamma$ are the (linear approximation of the) cross-partial derivatives of the government aid function $G(\dot)$---that is, the rate of government responsiveness to a decrease in the capital stock due to a natural disaster. A positive $\gamma_i$ means that the government invests less in disaster-stricken areas with high $x_i$ than similar areas with low $x_i$. 
+
+Solving for $\ln \dfrac{Y(t)}{Y(0)}$ yields the usual growth equation
+
+$$ \ln \frac{Y(t)}{Y(0)} = \left(1 - e^{-\lambda t}\right)\left(\ln Y^* - \ln Y(0)\right)$$
+$$ = \left(1 - e^{-\phi t}e^{\gamma'x t}\right)\left(\ln Y^* - \ln Y(0)\right)$$
+
+
+
+
+
+
+
+
+
+* Estimation
+** Within County
+
+test
+
+
+#+BEGIN_SRC R :file test23.png :results value graphics :session :exports results
+plot(x, y)
+#+END_SRC 
+
+#+RESULTS:
+[[file:test23.png]]
+
+
+
+
+#+BEGIN_SRC R :results latex :file XXX3.tex :session :exports none 
+  library(stargazer)
+  x <- rnorm(50)
+  y <- 2 + 3*x + rnorm(50)*.1
+  l <- lm(y~x)
+  stargazer(l)
+#+END_SRC 
+
+#+RESULTS:
+#+BEGIN_LaTeX
+[[file:XXX3.tex]]
+#+END_LaTeX
+
+#+include: XXX3.tex src latex
+
+** Border Discontinuity
+
+** Convergence
+
+
+#+BEGIN_SRC R :results value :exports results :session 
+library(stargazer)
+  x <- rnorm(50)
+  y <- 2 + 3*x + rnorm(50)*.1
+  l <- lm(y~x)
+  stargazer(l, type="text")
+#+END_SRC 
+
+#+RESULTS:
+|                                                 |
+| =============================================== |
+| Dependent variable:                             |
+| ---------------------------                     |
+| y                                               |
+| ----------------------------------------------- |
+| x                            3.004***           |
+| (0.010)                                         |
+|                                                 |
+| Constant                     1.993***           |
+| (0.010)                                         |
+|                                                 |
+| ----------------------------------------------- |
+| Observations                    50              |
+| R2                             0.999            |
+| Adjusted R2                    0.999            |
+| Residual Std. Error       0.072 (df = 48)       |
+| F Statistic         94,173.200*** (df = 1; 48)  |
+| =============================================== |
+| Note:               *p<0.1; **p<0.05; ***p<0.01 |
+
+

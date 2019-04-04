@@ -1,30 +1,33 @@
 * Todo
-** ZCTA
-- Growth regs
-- level regs
-- START WRITING
-- FEMA data
-* Regressions
 
-** Diff in diff
-$\tau \in [-5, 5]$
-$\log(light_{r\tau}) = \beta_0 + \beta_1 nonwhite_r + \beta_2 D_{poststorm} + \beta_3 D_{poststorm} nonwhite_r + \gamma'X_r + \varepsilon_{r\tau}$
-- Add county by storm time trends
-- Add tract time trends
-- Tract fixed effects
-- Storm by county by tau fixed effects
-- Interact nonwhite with X
-- By race
-** Test by type of disaster (hurricanes done)
-** Damage as a function of X (tau=0 - tau=-1)
-- Identification: damage uncorrelated with race conditional on census characteristics 
-** Storm by storm
-$\tau = 0$ at date of storm
-$$\log(light_{c\tau}) = \beta_\tau \%black_c + \alpha_c + \psi_\tau + \varepsilon_{c\tau}$$
-** All storms
-$\tau = 0$ at date of storm
-$$\log(light_{cs\tau}) = \beta_\tau \%black_c + \alpha_{cs} + \psi_{s\tau} + \varepsilon_{cs\tau}$$
+* Outline
 
+** Motivation
+- Survey studies, previous lit
+- aid regressions    
+
+** Data
+- Monthly VIIRS data
+- Light example (Harvey?)
+- Aggregate to tract level, correlate with race
+
+** Empirical strategy
+- Lights growth as income growth  
+- Barro equation
+- Linear lambda, nls
+
+** Results
+- Baseline/controls
+- Identification threats
+  - Show border counties
+- Border estimates
+
+** Model
+- Solow with aid investment
+- Back of envelope: implied aid given (tau - gamma) in border regs
+
+
+	
 * Abstract
 Race, Government Assistance, and Recovery from Natural Disasters
 
