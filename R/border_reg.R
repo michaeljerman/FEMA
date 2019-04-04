@@ -3,39 +3,92 @@ library(lfe)
 library(data.table)
 library(stargazer)
 
+df <- fread("data/border_growth.csv") %>%
+    mutate(g1 = `2` - `1`,
+           g3 = `4` - `1`,
+           g6 = `7` - `1`,
+           g9 = `10` - `1`,
+           g12 = `13` - `1`,           
+           taustar = `-1`,
+           tau1 = `1`)
+
+df.f <- df %>%
+    filter(FEMA_tract == 1)
 
 
+### Baseline
+lm.g1 <- nls(g1 ~ -(1-exp(-(phi+gamma2*pct_black+gamma3*pct_hisp)))*
+              (tau1-taustar),
+          data=df.f, start=list(phi=.5, gamma2=.1, gamma3=.1))
+summary(lm.g1)
+
+lm.g3 <- nls(g3 ~ -(1-exp(-(phi+gamma2*pct_black+gamma3*pct_hisp)*3))*
+              (tau1-taustar),
+          data=df.f, start=list(phi=.5, gamma2=.1, gamma3=.1))
+summary(lm.g3)
+
+lm.g6 <- nls(g6 ~ -(1-exp(-(phi+gamma2*pct_black+gamma3*pct_hisp)*6))*
+              (tau1-taustar),
+          data=df.f, start=list(phi=.5, gamma2=.1, gamma3=.1))
+summary(lm.g6)
+
+## Controls
+lm.g1.c <- nls(g1 ~ -(1-exp(-(phi+gamma2*pct_black+gamma3*pct_hisp+
+                              gamma4*pop_dens+gamma5*pop_male+gamma6*median_age+
+                              gamma7*pct_under18+gamma8*pct_over65+
+                              gamma9*pct_female_hh+gamma10*pct_rented)))*
+              (tau1-taustar),
+              data=df.f, start=list(phi=.5, gamma2=.1, gamma3=.1, gamma4=0,
+                                    gamma5=0, gamma6=0, gamma7=0, gamma8=0,
+                                    gamma9=0, gamma10=0))
+summary(lm.g1.c)
+
+lm.g3.c <- nls(g3 ~ -(1-exp(-(phi+gamma2*pct_black+gamma3*pct_hisp+
+                              gamma4*pop_dens+gamma5*pop_male+gamma6*median_age+
+                              gamma7*pct_under18+gamma8*pct_over65+
+                              gamma9*pct_female_hh+gamma10*pct_rented)*3))*
+              (tau1-taustar),
+              data=df.f, start=list(phi=.5, gamma2=.1, gamma3=.1, gamma4=0,
+                                    gamma5=0, gamma6=0, gamma7=0, gamma8=0,
+                                    gamma9=0, gamma10=0))
+summary(lm.g3.c)
+
+lm.g6.c <- nls(g6 ~ -(1-exp(-(phi+gamma2*pct_black+gamma3*pct_hisp+
+                              gamma4*pop_dens+gamma5*pop_male+gamma6*median_age+
+                              gamma7*pct_under18+gamma8*pct_over65+
+                              gamma9*pct_female_hh+gamma10*pct_rented)*6))*
+              (tau1-taustar),
+              data=df.f, start=list(phi=.5, gamma2=.1, gamma3=.1, gamma4=0,
+                                    gamma5=0, gamma6=0, gamma7=0, gamma8=0,
+                                    gamma9=0, gamma10=0))
+summary(lm.g6.c)
 
 
+## Border
+df.b <- df %>%
+    filter(border_tract==1)
 
+lm.g1.b <- nls(g1 ~ -(1-exp(-(phi+gamma2*pct_black+gamma3*pct_hisp+
+                              phid*FEMA_tract+gamma2d*FEMA_tract*pct_black+
+                              gamma3d*FEMA_tract*pct_hisp)))*
+              (tau1-taustar),
+              data=df.b, start=list(phi=.5, gamma2=.1, gamma3=.1, phid=0,
+                                    gamma2d=0, gamma3d=0))
+summary(lm.g1.b)
 
+lm.g3.b <- nls(g3 ~ -(1-exp(-(phi+gamma2*pct_black+gamma3*pct_hisp+
+                              phid*FEMA_tract+gamma2d*FEMA_tract*pct_black+
+                              gamma3d*FEMA_tract*pct_hisp)*3))*
+              (tau1-taustar),
+              data=df.b, start=list(phi=.5, gamma2=.1, gamma3=.1, phid=0,
+                                    gamma2d=0, gamma3d=0))
+summary(lm.g3.b)
 
+lm.g6.b <- nls(g6 ~ -(1-exp(-(phi+gamma2*pct_black+gamma3*pct_hisp+
+                              phid*FEMA_tract+gamma2d*FEMA_tract*pct_black+
+                              gamma3d*FEMA_tract*pct_hisp)*6))*
+              (tau1-taustar),
+              data=df.b, start=list(phi=.5, gamma2=.1, gamma3=.1, phid=0,
+                                    gamma2d=0, gamma3d=0))
+summary(lm.g6.b)
 
-
-
-
-
-
-
-
-## Levels
-
-## df1 <- fread("data/big_files/border_tracts_light.csv",
-##                             colClasses=c("GEOID10"="character")) %>%
-##     filter(tau <= 12 & tau >= -12) %>%
-##     mutate(post = as.numeric(tau >= 0))
-
-## df.border <- df1 %>%
-##     filter(border_tract == 1, tau<=5 & tau >= -5)
-
-## lm1 <- felm(loglight ~ pct_nonwhite + post + FEMA_tract + pct_nonwhite:post +
-##                 pct_nonwhite:FEMA_tract + post:FEMA_tract +
-##                 pct_nonwhite:FEMA_tract:post,
-##             data = df.border)
-
-## lm2 <- felm(loglight_detrend ~ post + pct_nonwhite:post + 
-##                 post:tau:pct_nonwhite:FEMA_tract + FEMA_tract:pct_nonwhite:factor(tau) +
-##                 pct_nonwhite:FEMA_tract + post:FEMA_tract | GEOID10,
-##             data = df.border)
-
-## stargazer(lm2, type="text", keep="*factor*")
