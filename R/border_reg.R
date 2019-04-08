@@ -5,6 +5,7 @@ library(stargazer)
 
 df <- fread("data/border_growth.csv") %>%
     mutate(g1 = `2` - `1`,
+           g2 = `3` - `2`,
            g3 = `4` - `1`,
            g6 = `7` - `1`,
            g9 = `10` - `1`,
@@ -76,6 +77,14 @@ lm.g1.b <- nls(g1 ~ -(1-exp(-(phi+gamma2*pct_black+gamma3*pct_hisp+
                                     gamma2d=0, gamma3d=0))
 summary(lm.g1.b)
 
+lm.g2.b <- nls(g2 ~ -(1-exp(-(phi+gamma2*pct_black+gamma3*pct_hisp+
+                              phid*FEMA_tract+gamma2d*FEMA_tract*pct_black+
+                              gamma3d*FEMA_tract*pct_hisp)))*
+              (tau1-taustar),
+              data=df.b, start=list(phi=.5, gamma2=.1, gamma3=.1, phid=0,
+                                    gamma2d=0, gamma3d=0))
+summary(lm.g2.b)
+
 lm.g3.b <- nls(g3 ~ -(1-exp(-(phi+gamma2*pct_black+gamma3*pct_hisp+
                               phid*FEMA_tract+gamma2d*FEMA_tract*pct_black+
                               gamma3d*FEMA_tract*pct_hisp)*3))*
@@ -92,3 +101,11 @@ lm.g6.b <- nls(g6 ~ -(1-exp(-(phi+gamma2*pct_black+gamma3*pct_hisp+
                                     gamma2d=0, gamma3d=0))
 summary(lm.g6.b)
 
+
+
+lin.g1 <- felm(g6 ~ pct_black + pct_hisp + FEMA_tract +
+                   FEMA_tract:pct_black + FEMA_tract:pct_hisp +
+                              pop_dens+pct_under18+pct_over65+
+                              pct_female_hh+pct_rented+taustar+tau1 |
+                   factor(dis_date),  data=df.b)
+summary(lin.g1)
