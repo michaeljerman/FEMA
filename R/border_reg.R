@@ -11,7 +11,16 @@ df <- fread("data/border_growth.csv") %>%
            g9 = `10` - `1`,
            g12 = `13` - `1`,           
            taustar = `-1`,
-           tau1 = `1`)
+           tau1 = `1`,
+           tau2 = `2`,
+           tau3 = `3`,
+           tau4 = `4`,
+           tau5 = `5`,
+           tau6 = `6`,
+           tau7 = `7`,
+           tau8 = `8`,
+           tau9 = `9`,
+           tau10 = `10`)
 
 df.f <- df %>%
     filter(FEMA_tract == 1)
@@ -103,9 +112,10 @@ summary(lm.g6.b)
 
 
 
-lin.g1 <- felm(g6 ~ pct_black + pct_hisp + FEMA_tract +
-                   FEMA_tract:pct_black + FEMA_tract:pct_hisp +
-                              pop_dens+pct_under18+pct_over65+
-                              pct_female_hh+pct_rented+taustar+tau1 |
+lin.g1 <- felm(tau7 ~ tau1 + pct_black + pct_hisp + FEMA_tract +
+                  FEMA_tract:pct_black + FEMA_tract:pct_hisp +
+                 I(tau1 - taustar) + 
+                 I(pop_male/pop) + pct_over65 + pct_under18 + pct_female_hh + 
+                 pct_rented + pop_dens | 
                    factor(dis_date),  data=df.b)
 summary(lin.g1)
