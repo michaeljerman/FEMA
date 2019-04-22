@@ -1,0 +1,35 @@
+---
+title: "Race, FEMA, and Recovery from Natural Disaster"
+author: "Michael Jerman"
+date: "April 22, 2019"
+output: pdf_document
+bibliography: top
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Empirical Specifications
+In the standard Solow-Swan model, the growth rate of output over time $t$ is given by the expression
+$$ \ln Y(t) - \ln Y(0) = \left(1 - e^{-\beta t}\right)\left(\ln Y^* - \ln Y(0)\right), $$
+where $Y^*$ is the steady-state level of output and $\lambda$ is the rate of convergence. 
+
+
+
+
+
+
+
+
+
+# Estimation
+## Within County
+
+
+## Border Discontinuity
+
+## Convergence
+
+
+
