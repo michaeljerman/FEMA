@@ -1,19 +1,29 @@
 ---
 title: "Race, FEMA, and Recovery from Natural Disaster"
 author: "Michael Jerman"
-date: "April 22, 2019"
+date: \today
 output: pdf_document
-bibliography: top
+# bibliography: top
 ---
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
-# Empirical Specifications
+# The Model
+
+- Intro: Variant of Solow-Swan, derivation in appendix
+- Light as output proxy
+
 In the standard Solow-Swan model, the growth rate of output over time $t$ is given by the expression
 $$ \ln Y(t) - \ln Y(0) = \left(1 - e^{-\beta t}\right)\left(\ln Y^* - \ln Y(0)\right), $$
-where $Y^*$ is the steady-state level of output and $\lambda$ is the rate of convergence. 
+where $Y^*$ is the steady-state level of output $Y$ and $\beta$ is the rate of convergence. Critically, the growth rate depends on both $\beta$ and the deviation from the steady state---growth increases as output falls relative to the steady state.
+
+The above equation serves as the foundation for the so-called "Barro regression" of empirical growth economics. Typically, growth empiricists have been concerned with estimating $\beta$ conditional on observable proxies for $Y^*$ ("conditional convergence"). I depart from this convention in two ways. First, I model the steady-state value of output as an empirical observation: the pre-disaster level of light activity. The expression $(\ln Y^* - \ln Y(0))$ therefore captures decrease in light activity due to a natural disaster, where $t=0$ indicates the time period immediately following the natural disaster. Second, I explicitly allow the parameter $\beta$ to vary based on observable characteristics of the affected area. Variations in $\beta$ are consistent with external investment (in the form of disaster aid) being conditional on these charactersitics---or correlates thereof. 
+
+Formally, let $t=-1$ denote the time period immediately preceeding a natural disaster that occurs at time $t=0$. Given a time zero decrease in economic output ($Y(0) < Y(-1)$), the post-disaster recovery is modeled as the growth rate between time $t > 0$ and $t=0$:
+$$ \ln Y(t) - \ln Y(0) = \left(1 - e^{-\beta(x) t}\right)\left(\ln Y(-1) - \ln Y(0)\right), $$
+The difference $\left(\ln Y(-1) - \ln Y(0)\right)$ captures the decrease in economic output following a natural disaster. In the context of a Solow Swan model, the pre-disaster level of output $Y(-1)$ can be thought of a proxy for the steady state. If a region had not yet converged to the steady state in the pre-disaster time period, the above equation can instead be thought of as describing the temporary transition dynamics that govern the convergence back to the previous transition path. 
 
 
 
