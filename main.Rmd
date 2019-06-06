@@ -7,14 +7,24 @@ output: pdf_document
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_chunk$set(echo = FALSE)
+library(tidyverse)
+library(felm)
+library(data.table)
+library(xtable)
 ```
 
-# The Model
+# Intro
 
-- Intro: Variant of Solow-Swan, derivation in appendix
-- Light as output proxy
+# Background
 
+# Data
+
+# Results
+## Within County 
+
+
+### Convergence
 In the standard Solow-Swan model, the growth rate of output over time $t$ is given by the expression
 $$ \ln Y(t) - \ln Y(0) = \left(1 - e^{-\beta t}\right)\left(\ln Y^* - \ln Y(0)\right), $$
 where $Y^*$ is the steady-state level of output $Y$ and $\beta$ is the rate of convergence. Critically, the growth rate depends on both $\beta$ and the deviation from the steady state---growth increases as output falls relative to the steady state.
@@ -24,6 +34,55 @@ The above equation serves as the foundation for the so-called "Barro regression"
 Formally, let $t=-1$ denote the time period immediately preceeding a natural disaster that occurs at time $t=0$. Given a time zero decrease in economic output ($Y(0) < Y(-1)$), the post-disaster recovery is modeled as the growth rate between time $t > 0$ and $t=0$:
 $$ \ln Y(t) - \ln Y(0) = \left(1 - e^{-\beta(x) t}\right)\left(\ln Y(-1) - \ln Y(0)\right), $$
 The difference $\left(\ln Y(-1) - \ln Y(0)\right)$ captures the decrease in economic output following a natural disaster. In the context of a Solow Swan model, the pre-disaster level of output $Y(-1)$ can be thought of a proxy for the steady state. If a region had not yet converged to the steady state in the pre-disaster time period, the above equation can instead be thought of as describing the temporary transition dynamics that govern the convergence back to the previous transition path. 
+
+```{r}
+df <- fread("data/growth.csv") %>%
+    mutate(g1 = `2` - `1`,
+           g3 = `4` - `1`,
+           g6 = `7` - `1`,
+           g9 = `10`, `1`,
+           g12 = `13`, `1`,
+           tau0 = `1`,
+           tau1 = `2`,
+           tau3 = `4`,
+           tau6 = `7`,
+           tau9 = `10`,
+           tau12 = `13`)
+
+g1 <- nls(g1 ~ (1-exp(-(b0-b1*pct_nonwhite)))*
+              (-tau0),
+          data=df, start=list(b0=0, b1=0))
+
+### generate various parts for output
+sum_model = summary(g1)
+mat_model = sum_model$coefficients
+
+### generate coefficients, se, t-stat and p values 
+df_model = as.data.frame(mat_model)
+colnames(df_model) <- c("Coef.", "Std. error", "t-stat.", "p")
+
+mat <- data.frame(t(df_model))
+tbl <- xtable(mat)
+print(tbl, only.contents=TRUE, include.rownames=T, 
+      include.colnames=F, floating=F,
+      hline.after=NULL,
+      file="summary_nls.tex")
+```
+
+
+## Border Discontinuity
+
+
+
+
+
+## Mechanisms
+
+# Discussion
+
+# Appendix
+## A Model of Government Responsiveness to Race
+
 
 
 
