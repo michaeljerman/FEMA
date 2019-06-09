@@ -1,0 +1,6 @@
+library(tidyverse)
+library(lfe)
+library(data.table)
+
+dfl.f <- fread("data/loglight_growth.csv",
+               colClasses=c("GEOID10"="character", "COUNTYFP"="character"))

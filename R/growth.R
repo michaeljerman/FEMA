@@ -6,7 +6,9 @@ library(data.table)
 
 
 df <- fread("data/growth.csv") %>%
-    mutate(g1 = `2` - `1`,
+    mutate(zero_minus_one = `0` - `-1`,
+           one_minus_one = `1` - `-1`,
+           g1 = `2` - `1`,
            g3 = `4` - `1`,
            g6 = `7` - `1`,
            g9 = `10`, `1`,

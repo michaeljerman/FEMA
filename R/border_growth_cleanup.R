@@ -1,14 +1,21 @@
 library(tidyverse)
 library(data.table)
-library(pbapply)
-library(lubridate)
+
+df <- fread("data/big_files/border_tracts_light_filter.csv",
+            colClasses=c("GEOID10"="character"))
+
+df1 <- df %>%
+    filter(tau >= -1, tau <= 12) %>%
+    select(-month, -t, -date, -light, -loglight) %>%
+    spread(tau, loglight_detrend, NA) 
+
+fwrite(df1, "data/detrend_growth.csv")
+
+df2 <- df %>%
+    filter(tau >= -1, tau <= 12) %>%
+    select(-month, -t, -date, -light, -loglight_detrend) %>%
+    spread(tau, loglight, NA) 
+
+fwrite(df2, "data/loglight_growth.csv")
 
 
-df1 <- fread("data/big_files/border_tracts_light.csv",
-                            colClasses=c("GEOID10"="character")) %>%
-    mutate(tau = interval(date, dis_date) %/% months(1)) %>%
-    select(-date, -month, -t, -light, -loglight) %>%
-    filter(tau <= 13, tau >= -1) %>%
-    spread(tau, loglight_detrend, NA)
-
-fwrite(df1, "data/border_growth.csv")

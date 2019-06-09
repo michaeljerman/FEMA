@@ -130,6 +130,13 @@ df <- do.call(rbind, df.list)
 
 fwrite(df, "data/big_files/border_tracts_light.csv")
 
+df1 <- df %>%
+    filter(tau <= 13, tau >= -13)
+
+fwrite(df1, "data/big_files/border_tracts_light_filter.csv")
+
+ 
+
 
 
 
