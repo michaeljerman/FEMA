@@ -154,7 +154,9 @@ Solving for $\ln \dfrac{Y(t)}{Y(0)}$ yields the usual growth equation
 \end{align}
 where $C=\ln Y(-1) - \ln Y(0)$ is the (negative of the) reduction in output experienced because of a natural disaster.
 
-Equation \ref{eq:barro} is similar to the canonical ``Barro regression'' equation. Historically, empirical analysis of equations such as this \citep{barro1991, sala1997} have been primarily focused on the identification of the determinants of the paramter $C$, which is related to the steady-state growth level for a region or economy. In the current setting, the analog to the steady state level of output is the pre-disaster ouptut $Y(-1)$, which is observed (see section \ref{sec:results}).
+Equation \ref{eq:barro} is similar to the canonical ``Barro regression'' equation. Historically, empirical analysis of equations such as this  have been primarily focused on the identification of the determinants of the parameter $C$, which is related to the steady-state growth level for a region or economy.\footnote{See for instance \citet{barro1991} and \citet{sala1997}.} In the current setting, the analog to the steady state level of output is the pre-disaster ouptut $Y(-1)$, which is observed (see section \ref{sec:results}). Instead, the parameters of interest are the $\gamma$s, which determine the rate of convergence $\lambda$.
+
+The primary empirical implication of the model is that the growth rate in output following a natural disaster is a function of the magnitude of destruction $y(t) - y(0)$ as well as the local characteristics defined in $x$. 
 
 \section{Data}
 
@@ -200,6 +202,9 @@ stargazer(dfsum,
 
 <<within-county, cache=T, echo=F, results=hide>>=
 df <- fread("data/loglight_growth_clean.csv")
+
+dfl.f  <- df %>%
+    filter(FEMA_tract==1)
 
 dfl.f.3 <- df %>%
     filter(FEMA_tract==1) %>%
