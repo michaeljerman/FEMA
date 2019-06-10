@@ -51,10 +51,16 @@ df.dis <- read.csv("data/DisasterDeclarationsSummaries.csv") %>%
                                      "-01"), "%Y-%m-%d"))
 
 fema.own.48 <- fema.own %>%
-    filter(State != "PR", State != "VI", State != "AS")
+    filter(State != "PR", State != "VI", State != "AS") 
 
 fema.rent.48 <- fema.rent %>%
     filter(State != "PR", State != "VI", State != "AS")
+
+fema.own.dat <- fema.own %>% select(-geometry)
+fwrite(fema.own.dat, "data/fema_owners.csv")
+
+fema.rent.dat <- fema.rent %>% select(-geometry)
+fwrite(fema.rent.dat, "data/fema_renters.csv")
 
 lm.own.inspections <- felm(
     pct_inspected ~ pct_black + pct_hisp + female_households +

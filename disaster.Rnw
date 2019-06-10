@@ -3,29 +3,519 @@
 \usepackage[english]{babel}
 \usepackage{setspace}
 \usepackage{fullpage}
+\usepackage{amsmath}
+\usepackage[para,online,flushleft]{threeparttable}
+\usepackage{rotating}
+
+\usepackage[backend=biber, style=authoryear, natbib=true, url=false, doi=false, eprint=false]{biblatex}
+\addbibresource{femabib.bib}
 
 \doublespace
 
-\title{Title}
+\title{Race, Government Assistance, and Recovery from Natural Disasters}
 \date{\today}
 \author{Michael Jerman}
-
 
  
 \begin{document}
 
+<<init, cache=T, echo=F, results=hide>>=
+library(tidyverse)
+library(stargazer)
+library(data.table)
+library(lfe)
+@
+
 \maketitle
+
+\section{Introduction}
+
+\section{Background}
+
+<<femaregs, cache=T, echo=F, results=hide>>=
+fema.own <- fread("data/fema_owners.csv")
+fema.rent <- fread("data/fema_renters.csv")
+
+#### Homeowners
+
+lm.own.inspections <- felm(
+    pct_inspected ~ pct_black + pct_hisp + female_households +
+        pct_rental + median_age + pct_male | Disaster, data=fema.own)
+
+lm.own.damage <- felm(
+    pct_damage ~ pct_black + pct_hisp + female_households +
+        pct_rental + median_age + pct_male | Disaster, data=fema.own)
+
+fema.own.1 <- fema.own %>%
+    filter(!is.na(pct_assist), pct_assist!=Inf)
+lm.own.assist <- felm(
+    pct_assist ~ pct_black + pct_hisp + female_households +
+        pct_rental + median_age + pct_male | Disaster,
+    data=fema.own.1)
+
+#### Rentals
+
+lm.rent.inspections <- felm(
+    pct_inspected ~ pct_black + pct_hisp + female_households +
+        pct_rental + median_age + pct_male | Disaster, data=fema.rent)
+
+lm.rent.damage <- felm(
+    pct_damage ~ pct_black + pct_hisp + female_households +
+        pct_rental + median_age + pct_male | Disaster, data=fema.rent)
+
+fema.rent.1 <- fema.rent %>%
+    filter(!is.na(pct_assist), pct_assist!=Inf)
+lm.rent.assist <- felm(
+    pct_assist ~ pct_black + pct_hisp + female_households +
+        pct_rental + median_age + pct_male | Disaster,
+    data=fema.rent.1)
+
+
+stargazer(lm.own.inspections, lm.rent.inspections, lm.own.damage,
+          lm.rent.damage, lm.own.assist, lm.rent.assist,
+          out="figures/fema_regs.tex",
+          keep=c("black", "hisp"),
+          dep.var.labels.include=F,
+          covariate.labels=c("Proportion Black", "Proportion Hispanic"),
+          column.labels = c("Applications inspected",
+                            "Applications with damage",
+                            "Assistance granted"),
+          column.separate=c(2,2,2),
+          add.lines=list(c("Property type",
+                           rep(c("Owner occupied", "Rental"), 3))),
+          keep.stat=c("rsq", "n"),
+          float=F)
+
+@ 
+
+\begin{sidewaystable}
+\caption{A table with notes in the end}
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/fema_regs.tex}
+     \begin{tablenotes}
+       Some notes to go below the table.
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+ \label{table:tablewithnotes}
+ \end{sidewaystable}     
+
+\section{A Model of Government Assistance and Disaster Recovery}
+
+Regions affected by natural disasters are provided government assistance in the form of capital investment. Normalizing the date that the disaster occurs to $t=0$, the amount of government investment in an affected area $t$ periods after the disaster is:
+
+\begin{align}
+  G(t) &= \Gamma(K(t) - K(-1), x), \label{eq:assistance}
+\end{align}
+
+where $K(t)-K(-1)$ captures the level of destruction of the capital stock to the pre-disaster level of capital $K(-1)$. The vector $x$ contains all other factors which may influence government aid, such as policymaker preference or logistics. Given $x$, government aid is assumed to only be made available in areas that have experienced capital destruction as a result of the disaster and is monotonically increasing in the level of destruction:
+
+\begin{align}
+  \Gamma(0, x) &= 0 \label{eq:zero} \\
+  \dfrac{\partial}{\partial K(t)} \Gamma(K(t)-K(-1), x) &< 0 \label{eq:response}
+\end{align}
+
+Aggregate investment each period after a natural disaster is therefore
+
+\begin{align}
+  I(t) = I^P(t) + G(t),
+\end{align}
+
+where $I^P(t)$ is private investment. Following a disaster, the capital stock evolves according to 
+
+\begin{align}
+  \dot{K} = I(t) + G(t) - \delta K(t), \label{eq:clm}
+\end{align}
+
+where $\delta$ is the depreciation rate.
+
+The above equation is equivalent to the traditional law of motion from the neoclassical growth model with the addition of the government aid term $G(t)$. With a neoclassical production function and a constant gross savings rate, the capital law of motion can be linearized as,
+
+\begin{align}
+  \dfrac{\dot{Y}}{Y(t)} = -(\phi - \gamma' x)(\ln Y(t) - \ln Y^*) \label{eq:clm-linear}
+\end{align}
+
+where $Y(t)$ is output, $\phi$ is a constant equal to the labor share of income divided by the depreciation rate, and $\gamma'x$ is the linearization of $G_{K(t)}(0, x)$:
+
+\begin{align}
+  \dfrac{\partial}{\partial K(t)} \Gamma(K(t)-K(-1), x) &\approx \gamma_1 x_1 + \gamma_2 + x_2 + \dots + \gamma_n x_n \\
+  &= \gamma' x
+\end{align}
+  
+The rate of convergence to the pre-disaster level of output is $\lambda = (\phi - \gamma' x)$, with $\dfrac{\partial \lambda}{\partial x_i} = - \gamma_i$. A positive coefficient $gamma_i$ means that the variable $x_i$ is negatively correlated with the rate of convergence. Note that the coefficients in $\gamma$ are the (linear approximation of the) cross-partial derivatives of the government aid function $\Gamma(\cdot)$---that is, the rate of government responsiveness to a decrease in the capital stock due to a natural disaster. A positive $\gamma_i$ means that the government invests less in disaster-stricken areas with high $x_i$ than similar areas with low $x_i$. 
+
+Solving for $\ln \dfrac{Y(t)}{Y(0)}$ yields the usual growth equation
+
+\begin{align}
+  \ln Y(t) - \ln Y(0) &= \left(1 - e^{-\lambda t}\right)\left(\ln Y(-1) - \ln Y(0)\right)\label{eq:barro} \\
+  &= C - e^{-\phi t}e^{\gamma'x t}\left(\ln Y(-1) - \ln Y(0)\right)\label{eq:barro}
+\end{align}
+where $C=\ln Y(-1) - \ln Y(0)$ is the (negative of the) reduction in output experienced because of a natural disaster.
+
+Equation \ref{eq:barro} is similar to the canonical ``Barro regression'' equation. Historically, empirical analysis of equations such as this \citep{barro1991, sala1997} have been primarily focused on the identification of the determinants of the paramter $C$, which is related to the steady-state growth level for a region or economy. In the current setting, the analog to the steady state level of output is the pre-disaster ouptut $Y(-1)$, which is observed (see section \ref{sec:results}).
+
+\section{Data}
+
+<<sumstats, cache=T, echo=F, results=hide>>=
+
+df <- fread("data/loglight_growth_clean.csv")
+
+df$meanlight <- rowSums(df[,18:31], na.rm=T)
+
+dfsum <- df %>%
+    select(pct_black, pct_hisp, pop, pop_male, median_age, pct_under18,
+           pct_over65, pct_female_hh, pct_rented, pop_dens, meanlight) %>%
+    filter(pop > 100)
+           
+stargazer(dfsum,
+  summary.stat=c("mean", "sd", "min", "max"),
+  digits=2,
+  covariate.labels = c("Proportion Black",
+                       "Proportion Hispanic",
+                       "Population",
+                       "Male population",
+                       "Median age",
+                       "Proportion under 18",
+                       "Proportion over 65",
+                       "Proportion female headed households",
+                       "Proportion rental properties",
+                       "Population density (per km$^2$)",
+                       "Log luminosity"),
+  title = "Census Tract Summary Statistics",
+  label = "tab:summary")
+
+@ 
+
+
+\section{Results}\label{sec:results}
+
+
+
+
+
+
+\subsection{Within-County Estimates}
+
+<<within-county, cache=T, echo=F, results=hide>>=
+df <- fread("data/loglight_growth_clean.csv")
+
+dfl.f.3 <- df %>%
+    filter(FEMA_tract==1) %>%
+    mutate(growth=`3`-`0`)
+
+lm30 <- felm(growth ~ pct_hisp + pct_black +
+                   I(`0`-`-1`) |
+                 factor(COUNTYFP):factor(dis_date) | 0 |
+                 COUNTYFP, data=dfl.f.3)
+
+lm30.c <- felm(growth ~ pct_hisp + pct_black +
+                   I(`0`-`-1`) +
+                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
+                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
+                   factor(COUNTYFP):factor(dis_date) | 0 |
+                   COUNTYFP, data=dfl.f.3)
+
+dfl.f.6 <- df %>%
+    filter(FEMA_tract==1) %>%
+    mutate(growth=`6`-`0`)
+
+lm60 <- felm(growth ~ pct_hisp + pct_black +
+                 I(`0`-`-1`) |
+                 factor(COUNTYFP):factor(dis_date) | 0 |
+                 COUNTYFP, data=dfl.f.6)                 
+
+lm60.c <- felm(growth ~ pct_hisp + pct_black +
+                   I(`0`-`-1`) +
+                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
+                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
+                   factor(COUNTYFP):factor(dis_date) | 0 |
+                   COUNTYFP, data=dfl.f.6)
+
+dfl.f.9 <- df %>%
+    filter(FEMA_tract==1) %>%
+    mutate(growth=`9`-`0`)
+
+lm90 <- felm(growth ~ pct_hisp + pct_black +
+                 I(`0`-`-1`) |
+                 factor(COUNTYFP):factor(dis_date) | 0 |
+                 COUNTYFP, data=dfl.f.9)                 
+
+lm90.c <- felm(growth ~ pct_hisp + pct_black +
+                   I(`0`-`-1`) +
+                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
+                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
+                   factor(COUNTYFP):factor(dis_date) | 0 |
+                   COUNTYFP, data=dfl.f.9)
+
+dfl.f.12 <- df %>%
+    filter(FEMA_tract==1) %>%
+    mutate(growth=`12`-`0`)
+
+lm120 <- felm(growth ~ pct_hisp + pct_black +
+                   I(`0`-`-1`) |
+           factor(COUNTYFP):factor(dis_date) | 0 | COUNTYFP, data=dfl.f.12)
+
+lm120.c <- felm(growth ~ pct_hisp + pct_black +
+                   I(`0`-`-1`) +
+                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
+                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
+           factor(COUNTYFP):factor(dis_date) | 0 | COUNTYFP, data=dfl.f.12)
+
+stargazer(lm30, lm30.c, lm60, lm60.c, lm120, lm120.c,
+          out="figures/within_county.tex",
+          dep.var.labels.include=F,
+          column.labels=c(rep("$y(3)-y(0)$",2), rep("$y(6)-y(0)$",2),
+                          rep("$y(12)-y(0)$",2)),
+          covariate.labels=c("Proportion Hispanic", "Proportion Black",
+                             "$y(0)-y(-1)$", "Population (log)",
+                             "(Male pop)/pop", "Median age",
+                             "Proportion under 18", "Proportion over 65",
+                             "(Female headed hh)/hh",
+                             "Proportion rentals",
+                             "Population density (log)"),
+          keep.stat=c("rsq", "n"),
+          float=F, no.space=T)
+
+
+
+@ 
+
+\begin{sidewaystable}
+  \small
+\caption{A table with notes in the end}
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/within_county.tex}
+     \begin{tablenotes}
+       Some notes to go below the table.
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+ \label{table:tablewithnotes}
+ \end{sidewaystable}     
+
+
+
+<<timehet, cache=T, echo=F, results=hide>>=
+
+lm63.c <- felm(I(`6`-`3`) ~ pct_hisp + pct_black +
+                   I(`3`-`-1`) +
+                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
+                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
+           factor(COUNTYFP):factor(dis_date) | 0 | COUNTYFP, data=dfl.f)
+
+lm96.c <- felm(I(`9`-`6`) ~ pct_hisp + pct_black +
+                   I(`6`-`-1`) +
+                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
+                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
+           factor(COUNTYFP):factor(dis_date) | 0 | COUNTYFP, data=dfl.f)
+
+lm129.c <- felm(I(`12`-`9`) ~ pct_hisp + pct_black +
+                   I(`9`-`-1`) +
+                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
+                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
+                   factor(COUNTYFP):factor(dis_date) | 0 | COUNTYFP, data=dfl.f)
+
+stargazer(lm30.c, lm63.c, lm96.c, lm129.c,
+          out="figures/time_het.tex",
+          dep.var.labels.include=F,
+          column.labels=c("$y(3)-y(0)$", "$y(6)-y(3)$",
+                          "$y(9)-y(6)$", "$y(12)-y(9)$"),
+          keep = c("hisp", "black"),
+          covariate.labels=c("Proportion Hispanic", "Proportion Black"),
+          keep.stat=c("rsq", "n"),
+          float=F)
+
+@
+
+\begin{table}[ht]
+  \small
+\caption{A table with notes in the end}
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/time_het.tex}
+     \begin{tablenotes}
+       Some notes to go below the table.
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+ \label{table:tablewithnotes}
+ \end{table}     
+
+
+
+<<disaster-type, cache=T, echo=F, results=hide>>=
+df.h <- dfl.f %>%
+    filter(incidentType == "Hurricane")
+lmh <- felm(I(`3`-`0`) ~ pct_hisp + pct_black +
+                   I(`0`-`-1`) +
+                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
+                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
+                   factor(COUNTYFP):factor(dis_date) | 0 |
+                   COUNTYFP, data=df.h)
+summary(lmh)
+
+df.ss <- dfl.f %>%
+    filter(incidentType == "Severe Storm(s)")
+lmss <- felm(I(`3`-`0`) ~ pct_hisp + pct_black +
+                   I(`0`-`-1`) +
+                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
+                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
+                   factor(COUNTYFP):factor(dis_date) | 0 |
+                   COUNTYFP, data=df.ss)
+
+df.f <- dfl.f %>%
+    filter(incidentType == "Flood")
+lmf <- felm(I(`3`-`0`) ~ pct_hisp + pct_black +
+                   I(`0`-`-1`) +
+                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
+                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
+                   factor(COUNTYFP):factor(dis_date) | 0 |
+                   COUNTYFP, data=df.f)
+
+df.s <- dfl.f %>%
+    filter(incidentType == "Snow")
+lms <- felm(I(`3`-`0`) ~ pct_hisp + pct_black +
+                   I(`0`-`-1`) +
+                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
+                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
+                   factor(COUNTYFP):factor(dis_date) | 0 |
+                   COUNTYFP, data=df.s)
+
+df.is <- dfl.f %>%
+    filter(incidentType == "Severe Ice Storm")
+lmis <- felm(I(`3`-`0`) ~ pct_hisp + pct_black +
+                   I(`0`-`-1`) +
+                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
+                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
+                   factor(COUNTYFP):factor(dis_date) | 0 |
+                   COUNTYFP, data=df.is)
+
+stargazer(lmh, lmss, lmf, lms, lmis,
+          out="figures/dis_type.tex",
+          dep.var.labels.include=F,
+          column.labels=c("Hurricanes", "Severe Storms", "Floods",
+                          "Snow", "Ice Storms"),
+          keep = c("hisp", "black"),
+          covariate.labels=c("Proportion Hispanic", "Proportion Black"),
+          keep.stat=c("rsq", "n"),
+          float=F)
+@
+
+\begin{table}[ht]
+  \small
+\caption{A table with notes in the end}
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/dis_type.tex}
+     \begin{tablenotes}
+       Some notes to go below the table.
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+ \label{table:tablewithnotes}
+ \end{table}     
+
+
+
+\subsection{Border Tracts}
+
+<<border, cache=T, echo=F, results=hide>>=
+
+
+dfb <- df %>%
+    filter(border_tract == 1)
+
+lmb <- felm(I(`3`-`0`) ~ pct_hisp + pct_black +
+                FEMA_tract + pct_hisp:FEMA_tract + pct_black:FEMA_tract +
+                I(`0`-`-1`) |
+                title | 0 | title, data=dfb)
+
+lmb.c <- felm(I(`3`-`0`) ~ pct_hisp + pct_black +
+                FEMA_tract + pct_hisp:FEMA_tract + pct_black:FEMA_tract +
+                I(`0`-`-1`) +
+                I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
+                pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) +
+                I(log(pop)):FEMA_tract + I(pop_male/pop):FEMA_tract +
+                median_age:FEMA_tract + pct_under18:FEMA_tract +
+                pct_over65:FEMA_tract + pct_female_hh:FEMA_tract +
+                pct_rented:FEMA_tract |
+                title | 0 | title, data=dfb)
+
+lmb6 <- felm(I(`6`-`0`) ~ pct_hisp + pct_black +
+                FEMA_tract + pct_hisp:FEMA_tract + pct_black:FEMA_tract +
+                I(`0`-`-1`) |
+                title | 0 | title, data=dfb)
+
+lmb.6.c <- felm(I(`6`-`0`) ~ pct_hisp + pct_black +
+                FEMA_tract + pct_hisp:FEMA_tract + pct_black:FEMA_tract +
+                I(`0`-`-1`) +
+                I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
+                pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) +
+                I(log(pop)):FEMA_tract + I(pop_male/pop):FEMA_tract +
+                median_age:FEMA_tract + pct_under18:FEMA_tract +
+                pct_over65:FEMA_tract + pct_female_hh:FEMA_tract +
+                pct_rented:FEMA_tract |
+                title | 0 | title, data=dfb)
+
+
+lmb12 <- felm(I(`12`-`0`) ~ pct_hisp + pct_black +
+                FEMA_tract + pct_hisp:FEMA_tract + pct_black:FEMA_tract +
+                I(`0`-`-1`) |
+                title | 0 | title, data=dfb)
+
+lmb.12.c <- felm(I(`12`-`0`) ~ pct_hisp + pct_black +
+                FEMA_tract + pct_hisp:FEMA_tract + pct_black:FEMA_tract +
+                I(`0`-`-1`) +
+                I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
+                pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) +
+                I(log(pop)):FEMA_tract + I(pop_male/pop):FEMA_tract +
+                median_age:FEMA_tract + pct_under18:FEMA_tract +
+                pct_over65:FEMA_tract + pct_female_hh:FEMA_tract +
+                pct_rented:FEMA_tract |
+                title | 0 | title, data=dfb)
+
+stargazer(lmb, lmb.c, lmb6, lmb.6.c, lmb12, lmb.12.c,
+          out="figures/borders.tex",
+          dep.var.labels=c("y(3) - y(0)", "y(6) - y(0)", "y(12) - y(0)"),
+          ## keep=c("hisp", "black", "FEMA_tract"),
+          omit=c("pop", "age", "18", "65", "female", "rented", "0"),
+          covariate.labels=c("Proportion Hispanic", "Proportion Black",
+                             "FEMA tract ($ D_F $)",
+                             "$D_F\\times$(Proportion Hispanic)",
+                             "$D_F\\times$(Proportion Black)"),
+          keep.stat=c("rsq", "n"),
+          float=F,
+          add.lines=list(c("Controls", rep(c("No", "Yes"), 2))))
+
+@
+
+\begin{sidewaystable}
+  \small
+\caption{A table with notes in the end}
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/borders.tex}
+     \begin{tablenotes}
+       Some notes to go below the table.
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+ \label{table:tablewithnotes}
+ \end{sidewaystable}     
+
+
+\section{Discussion}
 
 You can type R commands in your \LaTeX{} document and they will be properly run and the output printed in the document. Ok.
  
-<<>>=
-# Create a sequence of numbers
 
-X = 2:10
- 
-# Display basic statistical measures
-summary(X)
- 
-@
+\printbibliography
 \end{document}
 

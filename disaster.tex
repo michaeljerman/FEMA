@@ -1,86 +1,192 @@
-\documentclass[12pt]{article}\usepackage[]{graphicx}\usepackage[]{color}
-%% maxwidth is the original width if it is less than linewidth
-%% otherwise use linewidth (to make sure the graphics do not exceed the margin)
-\makeatletter
-\def\maxwidth{ %
-  \ifdim\Gin@nat@width>\linewidth
-    \linewidth
-  \else
-    \Gin@nat@width
-  \fi
-}
-\makeatother
-
-\definecolor{fgcolor}{rgb}{0.345, 0.345, 0.345}
-\newcommand{\hlnum}[1]{\textcolor[rgb]{0.686,0.059,0.569}{#1}}%
-\newcommand{\hlstr}[1]{\textcolor[rgb]{0.192,0.494,0.8}{#1}}%
-\newcommand{\hlcom}[1]{\textcolor[rgb]{0.678,0.584,0.686}{\textit{#1}}}%
-\newcommand{\hlopt}[1]{\textcolor[rgb]{0,0,0}{#1}}%
-\newcommand{\hlstd}[1]{\textcolor[rgb]{0.345,0.345,0.345}{#1}}%
-\newcommand{\hlkwa}[1]{\textcolor[rgb]{0.161,0.373,0.58}{\textbf{#1}}}%
-\newcommand{\hlkwb}[1]{\textcolor[rgb]{0.69,0.353,0.396}{#1}}%
-\newcommand{\hlkwc}[1]{\textcolor[rgb]{0.333,0.667,0.333}{#1}}%
-\newcommand{\hlkwd}[1]{\textcolor[rgb]{0.737,0.353,0.396}{\textbf{#1}}}%
-\let\hlipl\hlkwb
-
-\usepackage{framed}
-\makeatletter
-\newenvironment{kframe}{%
- \def\at@end@of@kframe{}%
- \ifinner\ifhmode%
-  \def\at@end@of@kframe{\end{minipage}}%
-  \begin{minipage}{\columnwidth}%
- \fi\fi%
- \def\FrameCommand##1{\hskip\@totalleftmargin \hskip-\fboxsep
- \colorbox{shadecolor}{##1}\hskip-\fboxsep
-     % There is no \\@totalrightmargin, so:
-     \hskip-\linewidth \hskip-\@totalleftmargin \hskip\columnwidth}%
- \MakeFramed {\advance\hsize-\width
-   \@totalleftmargin\z@ \linewidth\hsize
-   \@setminipage}}%
- {\par\unskip\endMakeFramed%
- \at@end@of@kframe}
-\makeatother
-
-\definecolor{shadecolor}{rgb}{.97, .97, .97}
-\definecolor{messagecolor}{rgb}{0, 0, 0}
-\definecolor{warningcolor}{rgb}{1, 0, 1}
-\definecolor{errorcolor}{rgb}{1, 0, 0}
-\newenvironment{knitrout}{}{} % an empty environment to be redefined in TeX
-
-\usepackage{alltt}
+\documentclass[12pt]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[english]{babel}
 \usepackage{setspace}
 \usepackage{fullpage}
+\usepackage{amsmath}
+\usepackage[para,online,flushleft]{threeparttable}
+\usepackage{rotating}
+
+\usepackage[backend=biber, style=authoryear, natbib=true, url=false, doi=false, eprint=false]{biblatex}
+\addbibresource{femabib.bib}
 
 \doublespace
 
-\title{Title}
+\title{Race, Government Assistance, and Recovery from Natural Disasters}
 \date{\today}
 \author{Michael Jerman}
-\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+
+ 
+\usepackage{Sweave}
 \begin{document}
+
 
 \maketitle
 
+\section{Introduction}
+
+\section{Background}
+
+
+\begin{sidewaystable}
+\caption{A table with notes in the end}
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/fema_regs.tex}
+     \begin{tablenotes}
+       Some notes to go below the table.
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+ \label{table:tablewithnotes}
+ \end{sidewaystable}     
+
+\section{A Model of Government Assistance and Disaster Recovery}
+
+Regions affected by natural disasters are provided government assistance in the form of capital investment. Normalizing the date that the disaster occurs to $t=0$, the amount of government investment in an affected area $t$ periods after the disaster is:
+
+\begin{align}
+  G(t) &= \Gamma(K(t) - K(-1), x), \label{eq:assistance}
+\end{align}
+
+where $K(t)-K(-1)$ captures the level of destruction of the capital stock to the pre-disaster level of capital $K(-1)$. The vector $x$ contains all other factors which may influence government aid, such as policymaker preference or logistics. Given $x$, government aid is assumed to only be made available in areas that have experienced capital destruction as a result of the disaster and is monotonically increasing in the level of destruction:
+
+\begin{align}
+  \Gamma(0, x) &= 0 \label{eq:zero} \\
+  \dfrac{\partial}{\partial K(t)} \Gamma(K(t)-K(-1), x) &< 0 \label{eq:response}
+\end{align}
+
+Aggregate investment each period after a natural disaster is therefore
+
+\begin{align}
+  I(t) = I^P(t) + G(t),
+\end{align}
+
+where $I^P(t)$ is private investment. Following a disaster, the capital stock evolves according to 
+
+\begin{align}
+  \dot{K} = I(t) + G(t) - \delta K(t), \label{eq:clm}
+\end{align}
+
+where $\delta$ is the depreciation rate.
+
+The above equation is equivalent to the traditional law of motion from the neoclassical growth model with the addition of the government aid term $G(t)$. With a neoclassical production function and a constant gross savings rate, the capital law of motion can be linearized as,
+
+\begin{align}
+  \dfrac{\dot{Y}}{Y(t)} = -(\phi - \gamma' x)(\ln Y(t) - \ln Y^*) \label{eq:clm-linear}
+\end{align}
+
+where $Y(t)$ is output, $\phi$ is a constant equal to the labor share of income divided by the depreciation rate, and $\gamma'x$ is the linearization of $G_{K(t)}(0, x)$:
+
+\begin{align}
+  \dfrac{\partial}{\partial K(t)} \Gamma(K(t)-K(-1), x) &\approx \gamma_1 x_1 + \gamma_2 + x_2 + \dots + \gamma_n x_n \\
+  &= \gamma' x
+\end{align}
+  
+The rate of convergence to the pre-disaster level of output is $\lambda = (\phi - \gamma' x)$, with $\dfrac{\partial \lambda}{\partial x_i} = - \gamma_i$. A positive coefficient $gamma_i$ means that the variable $x_i$ is negatively correlated with the rate of convergence. Note that the coefficients in $\gamma$ are the (linear approximation of the) cross-partial derivatives of the government aid function $\Gamma(\cdot)$---that is, the rate of government responsiveness to a decrease in the capital stock due to a natural disaster. A positive $\gamma_i$ means that the government invests less in disaster-stricken areas with high $x_i$ than similar areas with low $x_i$. 
+
+Solving for $\ln \dfrac{Y(t)}{Y(0)}$ yields the usual growth equation
+
+\begin{align}
+  \ln Y(t) - \ln Y(0) &= \left(1 - e^{-\lambda t}\right)\left(\ln Y(-1) - \ln Y(0)\right)\label{eq:barro} \\
+  &= C - e^{-\phi t}e^{\gamma'x t}\left(\ln Y(-1) - \ln Y(0)\right)\label{eq:barro}
+\end{align}
+where $C=\ln Y(-1) - \ln Y(0)$ is the (negative of the) reduction in output experienced because of a natural disaster.
+
+Equation \ref{eq:barro} is similar to the canonical ``Barro regression'' equation. Historically, empirical analysis of equations such as this \citep{barro1991, sala1997} have been primarily focused on the identification of the determinants of the paramter $C$, which is related to the steady-state growth level for a region or economy. In the current setting, the analog to the steady state level of output is the pre-disaster ouptut $Y(-1)$, which is observed (see section \ref{sec:results}).
+
+\section{Data}
+
+
+
+\section{Results}\label{sec:results}
+
+
+
+
+
+
+\subsection{Within-County Estimates}
+
+
+\begin{sidewaystable}
+  \small
+\caption{A table with notes in the end}
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/within_county.tex}
+     \begin{tablenotes}
+       Some notes to go below the table.
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+ \label{table:tablewithnotes}
+ \end{sidewaystable}     
+
+
+
+
+\begin{table}[ht]
+  \small
+\caption{A table with notes in the end}
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/time_het.tex}
+     \begin{tablenotes}
+       Some notes to go below the table.
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+ \label{table:tablewithnotes}
+ \end{table}     
+
+
+
+
+\begin{table}[ht]
+  \small
+\caption{A table with notes in the end}
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/dis_type.tex}
+     \begin{tablenotes}
+       Some notes to go below the table.
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+ \label{table:tablewithnotes}
+ \end{table}     
+
+
+
+\subsection{Border Tracts}
+
+
+\begin{sidewaystable}
+  \small
+\caption{A table with notes in the end}
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/borders.tex}
+     \begin{tablenotes}
+       Some notes to go below the table.
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+ \label{table:tablewithnotes}
+ \end{sidewaystable}     
+
+
+\section{Discussion}
+
 You can type R commands in your \LaTeX{} document and they will be properly run and the output printed in the document. Ok.
  
-\begin{knitrout}
-\definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
-\begin{alltt}
-\hlcom{# Create a sequence of numbers}
 
-\hlstd{X} \hlkwb{=} \hlnum{2}\hlopt{:}\hlnum{10}
-
-\hlcom{# Display basic statistical measures}
-\hlkwd{summary}\hlstd{(X)}
-\end{alltt}
-\begin{verbatim}
-##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-##       2       4       6       6       8      10
-\end{verbatim}
-\end{kframe}
-\end{knitrout}
+\printbibliography
 \end{document}
 

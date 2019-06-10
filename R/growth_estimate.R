@@ -29,6 +29,8 @@ df <- fread("data/loglight_growth.csv",
            dis_date = as.Date(dis_date)) %>%
     left_join(df.fema)
 
+fwrite(df, "data/loglight_growth_clean.csv")
+
 dfl.f <- df %>%
     filter(FEMA_tract == 1)
 
@@ -183,6 +185,24 @@ lmb.c <- felm(I(`3`-`0`) ~ pct_hisp + pct_black +
                 FEMA_tract + pct_hisp:FEMA_tract + pct_black:FEMA_tract +
                 I(`0`-`-1`) +
                 I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
-                pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
+                pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) +
+                I(log(pop)):FEMA_tract + I(pop_male/pop):FEMA_tract +
+                median_age:FEMA_tract + pct_under18:FEMA_tract +
+                pct_over65:FEMA_tract + pct_female_hh:FEMA_tract +
+                pct_rented:FEMA_tract |               
                 title | 0 | title, data=dfb)
 summary(lmb.c)
+
+lmb12 <- felm(I(`12`-`0`) ~ pct_hisp + pct_black +
+                FEMA_tract + pct_hisp:FEMA_tract + pct_black:FEMA_tract +
+                I(`0`-`-1`) |
+                title | 0 | title, data=dfb)
+summary(lmb12)
+
+lmb.12.c <- felm(I(`12`-`0`) ~ pct_hisp + pct_black +
+                FEMA_tract + pct_hisp:FEMA_tract + pct_black:FEMA_tract +
+                I(`0`-`-1`) +
+                I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
+                pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
+                title | 0 | title, data=dfb)
+summary(lmb.12.c)
