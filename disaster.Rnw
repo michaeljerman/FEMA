@@ -32,6 +32,8 @@ library(lfe)
 
 \section{Background}
 
+The Federal Emergency Management Agency (FEMA) was created by executive order in 1979 and been a part of the Department of Homeland Security since 2003. Natural disaster assistance occurs through three main channels: Pre-disaster preparedness, 
+
 <<femaregs, cache=T, echo=F, results=hide>>=
 fema.own <- fread("data/fema_owners.csv")
 fema.rent <- fread("data/fema_renters.csv")
@@ -89,7 +91,7 @@ stargazer(lm.own.inspections, lm.rent.inspections, lm.own.damage,
 @ 
 
 \begin{sidewaystable}
-\caption{A table with notes in the end}
+\caption{Zipcode-Level Correlates of FEMA Private Assistance Grants}
   \begin{center}
      \begin{threeparttable}
        % INPUT YOUR TEX HERE :
@@ -99,7 +101,7 @@ stargazer(lm.own.inspections, lm.rent.inspections, lm.own.damage,
      \end{tablenotes}
     \end{threeparttable}
    \end{center}
- \label{table:tablewithnotes}
+ \label{tab:privateassistance}
  \end{sidewaystable}     
 
 \section{A Model of Government Assistance and Disaster Recovery}
@@ -156,9 +158,9 @@ where $C=\ln Y(-1) - \ln Y(0)$ is the (negative of the) reduction in output expe
 
 Equation \ref{eq:barro} is similar to the canonical ``Barro regression'' equation. Historically, empirical analysis of equations such as this  have been primarily focused on the identification of the determinants of the parameter $C$, which is related to the steady-state growth level for a region or economy.\footnote{See for instance \citet{barro1991} and \citet{sala1997}.} In the current setting, the analog to the steady state level of output is the pre-disaster ouptut $Y(-1)$, which is observed (see section \ref{sec:results}). Instead, the parameters of interest are the $\gamma$s, which determine the rate of convergence $\lambda$.
 
-The primary empirical implication of the model is that the growth rate in output following a natural disaster is a function of the magnitude of destruction $y(t) - y(0)$ as well as the local characteristics defined in $x$. 
+The primary empirical implication of the model is that the growth rate in output following a natural disaster is a function of the magnitude of destruction $y(t) - y(0)$ as well as the local characteristics defined by $x$. In particular, any $x_i$ that lowers the amount of government investment $G(t)$ will lower the growth rate
 
-\section{Data}
+\Section{Data}
 
 <<sumstats, cache=T, echo=F, results=hide>>=
 
@@ -518,7 +520,6 @@ stargazer(lmb, lmb.c, lmb6, lmb.6.c, lmb12, lmb.12.c,
 
 \section{Discussion}
 
-You can type R commands in your \LaTeX{} document and they will be properly run and the output printed in the document. Ok.
  
 
 \printbibliography
