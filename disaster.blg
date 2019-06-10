@@ -1,15 +1,15 @@
-[0] Config.pm:302> INFO - This is Biber 2.9
-[0] Config.pm:305> INFO - Logfile is 'disaster.blg'
-[41] biber:313> INFO - === Sun Jun  9, 2019, 15:06:45
-[63] Biber.pm:371> INFO - Reading 'disaster.bcf'
-[141] Biber.pm:857> INFO - Found 2 citekeys in bib section 0
-[159] Biber.pm:3981> INFO - Processing section 0
-[172] Biber.pm:4154> INFO - Looking for bibtex format file 'femabib.bib' for section 0
-[172] bibtex.pm:1468> INFO - LaTeX decoding ...
-[177] bibtex.pm:1294> INFO - Found BibTeX data source 'femabib.bib'
-[203] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'normalization = NFD' with 'normalization = prenormalized'
-[203] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
-[203] Biber.pm:3809> INFO - Sorting list 'nyt/global//global/global' of type 'entry' with template 'nyt' and locale 'en-US'
-[203] Biber.pm:3815> INFO - No sort tailoring available for locale 'en-US'
-[207] bbl.pm:617> INFO - Writing 'disaster.bbl' with encoding 'UTF-8'
-[208] bbl.pm:720> INFO - Output to disaster.bbl
+[1] Config.pm:304> INFO - This is Biber 2.12
+[2] Config.pm:307> INFO - Logfile is 'disaster.blg'
+[99] biber:315> INFO - === Mon Jun 10, 2019, 13:45:59
+[159] Biber.pm:371> INFO - Reading 'disaster.bcf'
+[379] Biber.pm:889> INFO - Found 4 citekeys in bib section 0
+[429] Biber.pm:4093> INFO - Processing section 0
+[462] Biber.pm:4254> INFO - Looking for bibtex format file 'femabib.bib' for section 0
+[484] bibtex.pm:1523> INFO - LaTeX decoding ...
+[510] bibtex.pm:1340> INFO - Found BibTeX data source 'femabib.bib'
+[590] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[591] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
+[591] Biber.pm:3921> INFO - Sorting list 'nyt/global//global/global' of type 'entry' with template 'nyt' and locale 'en-US'
+[591] Biber.pm:3927> INFO - No sort tailoring available for locale 'en-US'
+[603] bbl.pm:636> INFO - Writing 'disaster.bbl' with encoding 'UTF-8'
+[608] bbl.pm:739> INFO - Output to disaster.bbl
