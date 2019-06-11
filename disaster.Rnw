@@ -48,72 +48,59 @@ fema.rent <- fread("data/fema_renters.csv")
 #### Homeowners
 
 lm.own.inspections <- felm(
-    pct_inspected ~ pct_black + pct_hisp + female_households +
-        pct_rental + median_age + pct_male | Disaster, data=fema.own)
+    pct_inspected ~ pct_hisp + pct_black + 
+        female_households + pct_rental +
+        median_age + pct_male |
+        Disaster | 0 | Disaster, data=fema.own)
 
 lm.own.damage <- felm(
-    pct_damage ~ pct_black + pct_hisp + female_households +
-        pct_rental + median_age + pct_male | Disaster, data=fema.own)
+    pct_damage ~ pct_hisp + pct_black + 
+        female_households + pct_rental +
+        median_age + pct_male |
+        Disaster | 0 | Disaster, data=fema.own) 
 
 fema.own.1 <- fema.own %>%
     filter(!is.na(pct_assist), pct_assist!=Inf)
 lm.own.assist <- felm(
-    pct_assist ~ pct_black + pct_hisp + female_households +
-        pct_rental + median_age + pct_male | Disaster,
-    data=fema.own.1)
+    pct_assist ~ pct_hisp + pct_black + 
+        female_households + pct_rental +
+        median_age + pct_male |
+        Disaster | 0 | Disaster, data=fema.own.1)
 
-#### Rentals
-
-lm.rent.inspections <- felm(
-    pct_inspected ~ pct_black + pct_hisp + female_households +
-        pct_rental + median_age + pct_male | Disaster, data=fema.rent)
-
-lm.rent.damage <- felm(
-    pct_damage ~ pct_black + pct_hisp + female_households +
-        pct_rental + median_age + pct_male | Disaster, data=fema.rent)
-
-fema.rent.1 <- fema.rent %>%
-    filter(!is.na(pct_assist), pct_assist!=Inf)
-lm.rent.assist <- felm(
-    pct_assist ~ pct_black + pct_hisp + female_households +
-        pct_rental + median_age + pct_male | Disaster,
-    data=fema.rent.1)
-
-
-stargazer(lm.own.inspections, lm.rent.inspections, lm.own.damage,
-          lm.rent.damage, lm.own.assist, lm.rent.assist,
-          out="figures/fema_regs.tex",
-          keep=c("black", "hisp"),
+stargazer(lm.own.inspections, lm.own.damage, lm.own.assist, 
+          out="figures/fema_regs.tex", 
           dep.var.labels.include=F,
-          covariate.labels=c("Proportion Black", "Proportion Hispanic"),
-          column.labels = c("Applications inspected",
-                            "Applications with damage",
-                            "Assistance granted"),
-          column.separate=c(2,2,2),
-          add.lines=list(c("Property type",
-                           rep(c("Owner occupied", "Rental"), 3))),
+          covariate.labels=c("\\%Hispanic/100", "\\%Black/100", 
+                             "\\%Female-headed households/100", "\\%Rental/100",
+                             "Median age", "\\%Male/100"),
+          column.labels = c("Inspected",
+                            "Damage reported",
+                            "Grant received"),
           keep.stat=c("rsq", "n"),
           float=F)
 
 @ 
 
-\begin{sidewaystable}
+\begin{table}
 \caption{Zip-code Level Correlates of FEMA Housing Assistance Grants}
   \begin{center}
      \begin{threeparttable}
        % INPUT YOUR TEX HERE :
        \input{figures/fema_regs.tex}
-     \begin{tablenotes}
-       Heteroskedastic-robust standard errors in parentheses. All regressions include controls for the proportion of female households, proportion of rental properties, proportion male, and the median age. Disaster fixed effects are also included. 
+       \begin{tablenotes}
+         \footnotesize
+       All regressions include disaster fixed effects. Standard errors are clustered at the disaster level. 
      \end{tablenotes}
     \end{threeparttable}
    \end{center}
  \label{tab:housing}
- \end{sidewaystable}     
+ \end{table}     
 
- Matching FEMA's zip-code level data \citep{fema} with 2010 census data \citep{census}, I regress the number of housing assistance applications on the demographics of the zip code. Columns 1 and 2 of table \ref{tab:housing} indicate that race---in particular the proportion of black and Hispanic residents of a zip code---has no significant effect on the number of housing grant applications. However, race is significantly correlated with whether a FEMA inspector finds damage at a property conditional on an application being submitted (columns 3 and 4). Furthermore, the likelihood of a housing assistance grant being awarded conditional on damage being found by a FEMA inspector is correlated with the Hispanic population of the zip code (columns 5 and 6). Taken together, these results suggest that homeowners in zip codes with large Hispanic populations are more likely to have damage assessed by a FEMA inspector, but less likely to receive a government grant to help repair the damage. But the opposite is true for renters, who are less likely to have damage reported by inspectors in Hispanic areas but are more likely to receive grants.
+ Matching FEMA's zip-code level data \citep{fema} with 2010 census data \citep{census}, I regress the number of housing assistance applications on the demographics of the zip code. Column 1 of table \ref{tab:housing} indicates that race---in particular the proportion of black and Hispanic residents of a zip code---has no significant effect on the number of housing grant applications. However, race appears to be positively correlated with whether a FEMA inspector finds damage at a property conditional on an application being submitted (column 2), particularly for Hispanic zip codes. This correlation might indicate that zip codes with higher minority populations experience more damage from natural disasters.
 
- FEMA does not collect data on individual demographics and the inspector reports are not publicly available, which precludes a more robust causal analysis of the  effects of race. Because of this, the estimates reported in table \ref{tab:housing} should should only be considered correlational. But while inconclusive, the results of these simple regressions in table \ref{tab:housing} suggest that race plays in important role in disaster management and recovery. 
+ Despite being no more likely to apply for disaster assistance and being more likely to have reported damage, Hispanic zip codes are substantially less likely to receive a grant. A property owner in an entirely Hispanic zip code is approximately \Sexpr{round(100*abs(coefficients(lm.own.assist)[1]))}\% less likely to receive a cash grant than a homeowner in a zip code without any Hispanic residents, despite being \Sexpr{round(100*abs(coefficients(lm.own.damage)[1]))}\% more likely to have reported damage.
+
+ FEMA does not collect data on individual demographics and the inspector reports are not publicly available, therefore precluding a more robust causal analysis of the  effects of race. Because of this, the estimates reported in table \ref{tab:housing} should should only be considered correlational. But while inconclusive, the results of these simple regressions in table \ref{tab:housing} suggest that race plays in important role in disaster management and recovery. 
 
 
 
