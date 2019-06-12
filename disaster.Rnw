@@ -40,45 +40,9 @@ In addition to these channels, however, a major disaster declaration allows priv
 
 
 
-
+% femaregs.R
 <<femaregs, cache=T, echo=F, results=hide>>=
-fema.own <- fread("data/fema_owners.csv")
-fema.rent <- fread("data/fema_renters.csv")
-
-#### Homeowners
-
-lm.own.inspections <- felm(
-    pct_inspected ~ pct_hisp + pct_black + 
-        female_households + pct_rental +
-        median_age + pct_male |
-        Disaster | 0 | Disaster, data=fema.own)
-
-lm.own.damage <- felm(
-    pct_damage ~ pct_hisp + pct_black + 
-        female_households + pct_rental +
-        median_age + pct_male |
-        Disaster | 0 | Disaster, data=fema.own) 
-
-fema.own.1 <- fema.own %>%
-    filter(!is.na(pct_assist), pct_assist!=Inf)
-lm.own.assist <- felm(
-    pct_assist ~ pct_hisp + pct_black + 
-        female_households + pct_rental +
-        median_age + pct_male |
-        Disaster | 0 | Disaster, data=fema.own.1)
-
-stargazer(lm.own.inspections, lm.own.damage, lm.own.assist, 
-          out="figures/fema_regs.tex", 
-          dep.var.labels.include=F,
-          covariate.labels=c("\\%Hispanic/100", "\\%Black/100", 
-                             "\\%Female-headed households/100", "\\%Rental/100",
-                             "Median age", "\\%Male/100"),
-          column.labels = c("Inspected",
-                            "Damage reported",
-                            "Grant received"),
-          keep.stat=c("rsq", "n"),
-          float=F)
-
+load("femaregs.RData")
 @ 
 
 \begin{table}
@@ -98,7 +62,7 @@ stargazer(lm.own.inspections, lm.own.damage, lm.own.assist,
 
  Matching FEMA's zip-code level data \citep{fema} with 2010 census data \citep{census}, I regress the number of housing assistance applications on the demographics of the zip code. Column 1 of table \ref{tab:housing} indicates that race---in particular the proportion of black and Hispanic residents of a zip code---has no significant effect on the number of housing grant applications. However, race appears to be positively correlated with whether a FEMA inspector finds damage at a property conditional on an application being submitted (column 2), particularly for Hispanic zip codes. This correlation might indicate that zip codes with higher minority populations experience more damage from natural disasters.
 
- Despite being no more likely to apply for disaster assistance and being more likely to have reported damage, Hispanic zip codes are substantially less likely to receive a grant. A property owner in an entirely Hispanic zip code is approximately \Sexpr{round(100*abs(coefficients(lm.own.assist)[1]))}\% less likely to receive a cash grant than a homeowner in a zip code without any Hispanic residents, despite being \Sexpr{round(100*abs(coefficients(lm.own.damage)[1]))}\% more likely to have reported damage.
+ Despite being no more likely to apply for disaster assistance and being more likely to have reported damage, Hispanic zip codes are substantially less likely to receive a grant. A property owner in an entirely Hispanic zip code is approximately \Sexpr{round(100*abs(coef[[3]]][1]))}\% less likely to receive a cash grant than a homeowner in a zip code without any Hispanic residents, despite being \Sexpr{round(100*abs(coef[[2]][1]))}\% more likely to have reported damage.
 
  FEMA does not collect data on individual demographics and the inspector reports are not publicly available, therefore precluding a more robust causal analysis of the  effects of race. Because of this, the estimates reported in table \ref{tab:housing} should should only be considered correlational. But while inconclusive, the results of these simple regressions in table \ref{tab:housing} suggest that race plays in important role in disaster management and recovery. 
 
@@ -163,35 +127,25 @@ The primary empirical implication of the model is that the growth rate in output
 
 \section{Data}
 
-<<sumstats, cache=T, echo=F, results=hide>>=
-
-df <- fread("data/loglight_growth_clean.csv")
-
-df$meanlight <- rowSums(df[,18:31], na.rm=T)
-
-dfsum <- df %>%
-    select(pct_black, pct_hisp, pop, pop_male, median_age, pct_under18,
-           pct_over65, pct_female_hh, pct_rented, pop_dens, meanlight) %>%
-    filter(pop > 100)
-           
-stargazer(dfsum,
-  summary.stat=c("mean", "sd", "min", "max"),
-  digits=2,
-  covariate.labels = c("Proportion Black",
-                       "Proportion Hispanic",
-                       "Population",
-                       "Male population",
-                       "Median age",
-                       "Proportion under 18",
-                       "Proportion over 65",
-                       "Proportion female headed households",
-                       "Proportion rental properties",
-                       "Population density (per km$^2$)",
-                       "Log luminosity"),
-  title = "Census Tract Summary Statistics",
-  label = "tab:summary")
-
+% sumstats.R
+<<sumstats, echo=F, results=hide>>=
+load("data/sumstats.RData")
 @ 
+
+\begin{table}
+\caption{Summary Statistics}
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/sumstats.tex}
+       \begin{tablenotes}
+         \footnotesize
+       Note: Census tracts with population less than 100 are excluded.
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+ \label{tab:sumstats}
+ \end{table}     
 
 
 \section{Results}\label{sec:results}
@@ -203,91 +157,10 @@ stargazer(dfsum,
 
 \subsection{Within-County Estimates}
 
-<<within-county, cache=T, echo=F, results=hide>>=
-df <- fread("data/loglight_growth_clean.csv")
 
-dfl.f  <- df %>%
-    filter(FEMA_tract==1)
-
-dfl.f.3 <- df %>%
-    filter(FEMA_tract==1) %>%
-    mutate(growth=`3`-`0`)
-
-lm30 <- felm(growth ~ pct_hisp + pct_black +
-                   I(`0`-`-1`) |
-                 factor(COUNTYFP):factor(dis_date) | 0 |
-                 COUNTYFP, data=dfl.f.3)
-
-lm30.c <- felm(growth ~ pct_hisp + pct_black +
-                   I(`0`-`-1`) +
-                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
-                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
-                   factor(COUNTYFP):factor(dis_date) | 0 |
-                   COUNTYFP, data=dfl.f.3)
-
-dfl.f.6 <- df %>%
-    filter(FEMA_tract==1) %>%
-    mutate(growth=`6`-`0`)
-
-lm60 <- felm(growth ~ pct_hisp + pct_black +
-                 I(`0`-`-1`) |
-                 factor(COUNTYFP):factor(dis_date) | 0 |
-                 COUNTYFP, data=dfl.f.6)                 
-
-lm60.c <- felm(growth ~ pct_hisp + pct_black +
-                   I(`0`-`-1`) +
-                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
-                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
-                   factor(COUNTYFP):factor(dis_date) | 0 |
-                   COUNTYFP, data=dfl.f.6)
-
-dfl.f.9 <- df %>%
-    filter(FEMA_tract==1) %>%
-    mutate(growth=`9`-`0`)
-
-lm90 <- felm(growth ~ pct_hisp + pct_black +
-                 I(`0`-`-1`) |
-                 factor(COUNTYFP):factor(dis_date) | 0 |
-                 COUNTYFP, data=dfl.f.9)                 
-
-lm90.c <- felm(growth ~ pct_hisp + pct_black +
-                   I(`0`-`-1`) +
-                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
-                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
-                   factor(COUNTYFP):factor(dis_date) | 0 |
-                   COUNTYFP, data=dfl.f.9)
-
-dfl.f.12 <- df %>%
-    filter(FEMA_tract==1) %>%
-    mutate(growth=`12`-`0`)
-
-lm120 <- felm(growth ~ pct_hisp + pct_black +
-                   I(`0`-`-1`) |
-           factor(COUNTYFP):factor(dis_date) | 0 | COUNTYFP, data=dfl.f.12)
-
-lm120.c <- felm(growth ~ pct_hisp + pct_black +
-                   I(`0`-`-1`) +
-                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
-                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
-           factor(COUNTYFP):factor(dis_date) | 0 | COUNTYFP, data=dfl.f.12)
-
-stargazer(lm30, lm30.c, lm60, lm60.c, lm120, lm120.c,
-          out="figures/within_county.tex",
-          dep.var.labels.include=F,
-          column.labels=c(rep("$y(3)-y(0)$",2), rep("$y(6)-y(0)$",2),
-                          rep("$y(12)-y(0)$",2)),
-          covariate.labels=c("Proportion Hispanic", "Proportion Black",
-                             "$y(0)-y(-1)$", "Population (log)",
-                             "(Male pop)/pop", "Median age",
-                             "Proportion under 18", "Proportion over 65",
-                             "(Female headed hh)/hh",
-                             "Proportion rentals",
-                             "Population density (log)"),
-          keep.stat=c("rsq", "n"),
-          float=F, no.space=T)
-
-
-
+% within-county.R
+<<within-county, echo=F, results=hide>>=
+load("data/within-county.RData")
 @ 
 
 \begin{sidewaystable}

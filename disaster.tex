@@ -35,7 +35,7 @@ In addition to these channels, however, a major disaster declaration allows priv
 
 
 
-
+% femaregs.R
 
 \begin{table}
 \caption{Zip-code Level Correlates of FEMA Housing Assistance Grants}
@@ -119,6 +119,23 @@ The primary empirical implication of the model is that the growth rate in output
 
 \section{Data}
 
+% sumstats.R
+
+
+\begin{table}
+\caption{Summary Statistics}
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/sumstats.tex}
+       \begin{tablenotes}
+         \footnotesize
+       Note: Census tracts with population less than 100 are excluded.
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+ \label{tab:sumstats}
+ \end{table}     
 
 
 \section{Results}\label{sec:results}
@@ -129,6 +146,8 @@ The primary empirical implication of the model is that the growth rate in output
 
 
 \subsection{Within-County Estimates}
+
+% within-county.R
 
 
 \begin{sidewaystable}
