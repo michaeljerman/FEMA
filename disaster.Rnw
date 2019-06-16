@@ -127,6 +127,10 @@ The primary empirical implication of the model is that the growth rate in output
 
 \section{Data}
 
+- Fema disasters
+- Census tract
+- Satellite data
+
 % sumstats.R
 <<sumstats, echo=F, results=hide>>=
 load("data/sumstats.RData")
@@ -153,6 +157,8 @@ load("data/sumstats.RData")
 
 
 \subsection{Within-County Estimates}
+
+
 
 
 <<within-county.R, echo=F, results=hide>>=
