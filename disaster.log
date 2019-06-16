@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.19 (TeX Live 2018/Arch Linux) (preloaded format=pdflatex 2019.6.10)  12 JUN 2019 13:16
+This is pdfTeX, Version 3.14159265-2.6-1.40.19 (TeX Live 2018/Arch Linux) (preloaded format=pdflatex 2019.6.10)  13 JUN 2019 14:50
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -688,28 +688,17 @@ Package biblatex Info: Reference segment=0 on input line 21.
  [1
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}]
-(./figures/fema_regs.tex) [2] [3] [4] [5]
-
-LaTeX Warning: Reference `sec:results' on page 6 undefined on input line 116.
-
-[6] (./figures/sumstats.tex) (./figures/within_county.tex)
-(./figures/time_het.tex) (./figures/dis_type.tex) (./figures/borders.tex)
-[7] [8]
-LaTeX Font Info:    Try loading font information for T1+aett on input line 227.
+(./figures/fema_regs.tex) [2] [3] [4] [5] [6] (./figures/sumstats.tex)
+(./figures/within_county.tex) (./figures/time_het.tex) (./figures/dis_type.tex)
+(./figures/borders.tex) [7] [8]
+LaTeX Font Info:    Try loading font information for T1+aett on input line 229.
 
  (/usr/share/texmf-dist/tex/latex/ae/t1aett.fd
 File: t1aett.fd 1997/11/16 Font definitions for T1/aett.
-) [9] [10] [11]
-(./disaster.aux)
-
-LaTeX Warning: There were undefined references.
-
+)
+[9] [10] [11] (./disaster.aux)
 
 LaTeX Warning: There were multiply-defined labels.
-
-
-Package biblatex Warning: Please rerun LaTeX.
-(biblatex)                Page breaks have changed.
 
 Package logreq Info: Writing requests to 'disaster.run.xml'.
 \openout1 = `disaster.run.xml'.
@@ -720,13 +709,13 @@ Package logreq Info: Writing requests to 'disaster.run.xml'.
 ### semi simple group (level 1) entered at line 13 (\begingroup)
 ### bottom level 
 Here is how much of TeX's memory you used:
- 10748 strings out of 492616
- 179998 string characters out of 6135177
- 647647 words of memory out of 5000000
- 14456 multiletter control sequences out of 15000+600000
- 43207 words of font info for 89 fonts, out of 8000000 for 9000
+ 10750 strings out of 492616
+ 180037 string characters out of 6135177
+ 648829 words of memory out of 5000000
+ 14462 multiletter control sequences out of 15000+600000
+ 40419 words of font info for 84 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 42i,14n,45p,911b,4613s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 42i,14n,45p,911b,4608s stack positions out of 5000i,500n,10000p,200000b,80000s
 </usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pf
 b></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/
 texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texmf-dist/fon
@@ -741,7 +730,7 @@ sr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texmf-
 dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/share/texmf-dist/fonts/typ
 e1/public/amsfonts/cm/cmti12.pfb></usr/share/texmf-dist/fonts/type1/public/amsf
 onts/cm/cmtt12.pfb>
-Output written on disaster.pdf (11 pages, 193364 bytes).
+Output written on disaster.pdf (11 pages, 195744 bytes).
 PDF statistics:
  104 PDF objects out of 1000 (max. 8388607)
  74 compressed objects within 1 object stream

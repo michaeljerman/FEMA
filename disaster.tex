@@ -54,7 +54,7 @@ In addition to these channels, however, a major disaster declaration allows priv
 
  Matching FEMA's zip-code level data \citep{fema} with 2010 census data \citep{census}, I regress the number of housing assistance applications on the demographics of the zip code. Column 1 of table \ref{tab:housing} indicates that race---in particular the proportion of black and Hispanic residents of a zip code---has no significant effect on the number of housing grant applications. However, race appears to be positively correlated with whether a FEMA inspector finds damage at a property conditional on an application being submitted (column 2), particularly for Hispanic zip codes. This correlation might indicate that zip codes with higher minority populations experience more damage from natural disasters.
 
- Despite being no more likely to apply for disaster assistance and being more likely to have reported damage, Hispanic zip codes are substantially less likely to receive a grant. A property owner in an entirely Hispanic zip code is approximately 28\% less likely to receive a cash grant than a homeowner in a zip code without any Hispanic residents, despite being 7\% more likely to have reported damage.
+ Despite being no more likely to apply for disaster assistance and being more likely to have reported damage, Hispanic zip codes are substantially less likely to receive a grant. Conditional on a FEMA inspector observing disaster-related damage, a property owner in an entirely Hispanic zip code is approximately 28\% less likely to receive a cash grant than a homeowner in a zip code without any Hispanic residents, despite being 7\% more likely to have reported damage.
 
  FEMA does not collect data on individual demographics and the inspector reports are not publicly available, therefore precluding a more robust causal analysis of the  effects of race. Because of this, the estimates reported in table \ref{tab:housing} should should only be considered correlational. But while inconclusive, the results of these simple regressions in table \ref{tab:housing} suggest that race plays in important role in disaster management and recovery. 
 
@@ -121,7 +121,6 @@ The primary empirical implication of the model is that the growth rate in output
 
 % sumstats.R
 
-
 \begin{table}
 \caption{Summary Statistics}
   \begin{center}
@@ -147,22 +146,21 @@ The primary empirical implication of the model is that the growth rate in output
 
 \subsection{Within-County Estimates}
 
-% within-county.R
 
 
 \begin{sidewaystable}
   \small
-\caption{A table with notes in the end}
+\caption{The Effect of Race on Luminosity Following Natural Disasters}
   \begin{center}
      \begin{threeparttable}
        % INPUT YOUR TEX HERE :
        \input{figures/within_county.tex}
      \begin{tablenotes}
-       Some notes to go below the table.
+       \footnotesize County level cluster robust standard errors in parentheses. All regressions include county by disaster fixed effects. Disaster dates are normalized to $t=0$. The variable $y(t)$ corresponds to log luminosity in time $t$, observed at the census tract level.
      \end{tablenotes}
     \end{threeparttable}
    \end{center}
- \label{table:tablewithnotes}
+ \label{tab:within-county}
  \end{sidewaystable}     
 
 
@@ -170,35 +168,37 @@ The primary empirical implication of the model is that the growth rate in output
 
 \begin{table}[ht]
   \small
-\caption{A table with notes in the end}
+\caption{Time-Heterogeneous Recovery}
   \begin{center}
      \begin{threeparttable}
        % INPUT YOUR TEX HERE :
        \input{figures/time_het.tex}
-     \begin{tablenotes}
-       Some notes to go below the table.
+       \begin{tablenotes}
+         \footnotesize County level cluster robust standard errors in parentheses. All regressions include county by disaster fixed effects. Disaster dates are normalized to $t=0$. The variable $y(t)$ corresponds to log luminosity in time $t$, observed at the census tract level. All regressions include the complete set of controls from table \ref{tab:within-county}.
      \end{tablenotes}
     \end{threeparttable}
    \end{center}
- \label{table:tablewithnotes}
+ \label{tab:timehet}
  \end{table}     
 
 
 
+ <<disaster-type.R, echo=F, results=hide>>=
+ load("disaster-type.RData")
 
 \begin{table}[ht]
   \small
-\caption{A table with notes in the end}
+\caption{Disaster Recovery by Disaster Type}
   \begin{center}
      \begin{threeparttable}
        % INPUT YOUR TEX HERE :
        \input{figures/dis_type.tex}
-     \begin{tablenotes}
-       Some notes to go below the table.
+       \begin{tablenotes}
+         \footnotesize County level cluster robust standard errors in parentheses. The dependent variable in all regressions is the three month luminosity growth rate $y(3) - y(0)$.  All regressions include county by disaster fixed effects. Disaster dates are normalized to $t=0$. The variable $y(t)$ corresponds to log luminosity in time $t$, observed at the census tract level. All regressions include the complete set of controls from table \ref{tab:within-county}.
      \end{tablenotes}
     \end{threeparttable}
    \end{center}
- \label{table:tablewithnotes}
+ \label{tab:disaster-type}
  \end{table}     
 
 
@@ -208,17 +208,17 @@ The primary empirical implication of the model is that the growth rate in output
 
 \begin{sidewaystable}
   \small
-\caption{A table with notes in the end}
+\caption{The Effect of Race on Disaster Recovery for Disaster Area Border Tracts}
   \begin{center}
      \begin{threeparttable}
        % INPUT YOUR TEX HERE :
        \input{figures/borders.tex}
-     \begin{tablenotes}
-       Some notes to go below the table.
+       \begin{tablenotes}
+                  \footnotesize Disaster level cluster robust standard errors in parentheses. All regressions include disaster fixed effects. Disaster dates are normalized to $t=0$. The variable $y(t)$ corresponds to log luminosity in time $t$, observed at the census tract level. The control variables (when applicable) are the same as those from table \ref{tab:within-county}.
      \end{tablenotes}
     \end{threeparttable}
    \end{center}
- \label{table:tablewithnotes}
+ \label{tab:border}
  \end{sidewaystable}     
 
 

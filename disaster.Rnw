@@ -62,7 +62,7 @@ load("femaregs.RData")
 
  Matching FEMA's zip-code level data \citep{fema} with 2010 census data \citep{census}, I regress the number of housing assistance applications on the demographics of the zip code. Column 1 of table \ref{tab:housing} indicates that race---in particular the proportion of black and Hispanic residents of a zip code---has no significant effect on the number of housing grant applications. However, race appears to be positively correlated with whether a FEMA inspector finds damage at a property conditional on an application being submitted (column 2), particularly for Hispanic zip codes. This correlation might indicate that zip codes with higher minority populations experience more damage from natural disasters.
 
- Despite being no more likely to apply for disaster assistance and being more likely to have reported damage, Hispanic zip codes are substantially less likely to receive a grant. A property owner in an entirely Hispanic zip code is approximately \Sexpr{round(100*abs(coef[[3]]][1]))}\% less likely to receive a cash grant than a homeowner in a zip code without any Hispanic residents, despite being \Sexpr{round(100*abs(coef[[2]][1]))}\% more likely to have reported damage.
+ Despite being no more likely to apply for disaster assistance and being more likely to have reported damage, Hispanic zip codes are substantially less likely to receive a grant. Conditional on a FEMA inspector observing disaster-related damage, a property owner in an entirely Hispanic zip code is approximately \Sexpr{round(100*abs(coef[[3]][1]))}\% less likely to receive a cash grant than a homeowner in a zip code without any Hispanic residents, despite being \Sexpr{round(100*abs(coef[[2]][1]))}\% more likely to have reported damage.
 
  FEMA does not collect data on individual demographics and the inspector reports are not publicly available, therefore precluding a more robust causal analysis of the  effects of race. Because of this, the estimates reported in table \ref{tab:housing} should should only be considered correlational. But while inconclusive, the results of these simple regressions in table \ref{tab:housing} suggest that race plays in important role in disaster management and recovery. 
 
@@ -123,7 +123,7 @@ where $C=\ln Y(-1) - \ln Y(0)$ is the (negative of the) reduction in output expe
 
 Equation \ref{eq:barro} is similar to the canonical ``Barro regression'' equation. Historically, empirical analysis of equations such as this  have been primarily focused on the identification of the determinants of the parameter $C$, which is related to the steady-state growth level for a region or economy.\footnote{See for instance \citet{barro1991} and \citet{sala1997}.} In the current setting, the analog to the steady state level of output is the pre-disaster ouptut $Y(-1)$, which is observed (see section \ref{sec:results}). Instead, the parameters of interest are the $\gamma$s, which determine the rate of convergence $\lambda$.
 
-The primary empirical implication of the model is that the growth rate in output following a natural disaster is a function of the magnitude of destruction $y(t) - y(0)$ as well as the local characteristics defined by $x$. In particular, any $x_i$ that lowers the amount of government investment $G(t)$ will lower the growth rate
+The primary empirical implication of the model is that the growth rate in output following a natural disaster is a function of the magnitude of destruction $y(t) - y(0)$ as well as the local characteristics defined by $x$. In particular, any $x_i$ that lowers the amount of government investment $G(t)$ will lower the growth rate.
 
 \section{Data}
 
@@ -152,243 +152,91 @@ load("data/sumstats.RData")
 
 
 
-
-
-
 \subsection{Within-County Estimates}
 
 
-% within-county.R
-<<within-county, echo=F, results=hide>>=
+<<within-county.R, echo=F, results=hide>>=
 load("data/within-county.RData")
 @ 
 
 \begin{sidewaystable}
   \small
-\caption{A table with notes in the end}
+\caption{The Effect of Race on Luminosity Following Natural Disasters}
   \begin{center}
      \begin{threeparttable}
        % INPUT YOUR TEX HERE :
        \input{figures/within_county.tex}
      \begin{tablenotes}
-       Some notes to go below the table.
+       \footnotesize County level cluster robust standard errors in parentheses. All regressions include county by disaster fixed effects. Disaster dates are normalized to $t=0$. The variable $y(t)$ corresponds to log luminosity in time $t$, observed at the census tract level.
      \end{tablenotes}
     \end{threeparttable}
    \end{center}
- \label{table:tablewithnotes}
+ \label{tab:within-county}
  \end{sidewaystable}     
 
 
 
-<<timehet, cache=T, echo=F, results=hide>>=
-
-lm63.c <- felm(I(`6`-`3`) ~ pct_hisp + pct_black +
-                   I(`3`-`-1`) +
-                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
-                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
-           factor(COUNTYFP):factor(dis_date) | 0 | COUNTYFP, data=dfl.f)
-
-lm96.c <- felm(I(`9`-`6`) ~ pct_hisp + pct_black +
-                   I(`6`-`-1`) +
-                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
-                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
-           factor(COUNTYFP):factor(dis_date) | 0 | COUNTYFP, data=dfl.f)
-
-lm129.c <- felm(I(`12`-`9`) ~ pct_hisp + pct_black +
-                   I(`9`-`-1`) +
-                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
-                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
-                   factor(COUNTYFP):factor(dis_date) | 0 | COUNTYFP, data=dfl.f)
-
-stargazer(lm30.c, lm63.c, lm96.c, lm129.c,
-          out="figures/time_het.tex",
-          dep.var.labels.include=F,
-          column.labels=c("$y(3)-y(0)$", "$y(6)-y(3)$",
-                          "$y(9)-y(6)$", "$y(12)-y(9)$"),
-          keep = c("hisp", "black"),
-          covariate.labels=c("Proportion Hispanic", "Proportion Black"),
-          keep.stat=c("rsq", "n"),
-          float=F)
-
+<<timehet.R, echo=F, results=hide>>=
+load("data/timehet.RData")
 @
 
 \begin{table}[ht]
   \small
-\caption{A table with notes in the end}
+\caption{Time-Heterogeneous Recovery}
   \begin{center}
      \begin{threeparttable}
        % INPUT YOUR TEX HERE :
        \input{figures/time_het.tex}
-     \begin{tablenotes}
-       Some notes to go below the table.
+       \begin{tablenotes}
+         \footnotesize County level cluster robust standard errors in parentheses. All regressions include county by disaster fixed effects. Disaster dates are normalized to $t=0$. The variable $y(t)$ corresponds to log luminosity in time $t$, observed at the census tract level. All regressions include the complete set of controls from table \ref{tab:within-county}.
      \end{tablenotes}
     \end{threeparttable}
    \end{center}
- \label{table:tablewithnotes}
+ \label{tab:timehet}
  \end{table}     
 
 
 
-<<disaster-type, cache=T, echo=F, results=hide>>=
-df.h <- dfl.f %>%
-    filter(incidentType == "Hurricane")
-lmh <- felm(I(`3`-`0`) ~ pct_hisp + pct_black +
-                   I(`0`-`-1`) +
-                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
-                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
-                   factor(COUNTYFP):factor(dis_date) | 0 |
-                   COUNTYFP, data=df.h)
-summary(lmh)
-
-df.ss <- dfl.f %>%
-    filter(incidentType == "Severe Storm(s)")
-lmss <- felm(I(`3`-`0`) ~ pct_hisp + pct_black +
-                   I(`0`-`-1`) +
-                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
-                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
-                   factor(COUNTYFP):factor(dis_date) | 0 |
-                   COUNTYFP, data=df.ss)
-
-df.f <- dfl.f %>%
-    filter(incidentType == "Flood")
-lmf <- felm(I(`3`-`0`) ~ pct_hisp + pct_black +
-                   I(`0`-`-1`) +
-                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
-                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
-                   factor(COUNTYFP):factor(dis_date) | 0 |
-                   COUNTYFP, data=df.f)
-
-df.s <- dfl.f %>%
-    filter(incidentType == "Snow")
-lms <- felm(I(`3`-`0`) ~ pct_hisp + pct_black +
-                   I(`0`-`-1`) +
-                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
-                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
-                   factor(COUNTYFP):factor(dis_date) | 0 |
-                   COUNTYFP, data=df.s)
-
-df.is <- dfl.f %>%
-    filter(incidentType == "Severe Ice Storm")
-lmis <- felm(I(`3`-`0`) ~ pct_hisp + pct_black +
-                   I(`0`-`-1`) +
-                   I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
-                   pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) |
-                   factor(COUNTYFP):factor(dis_date) | 0 |
-                   COUNTYFP, data=df.is)
-
-stargazer(lmh, lmss, lmf, lms, lmis,
-          out="figures/dis_type.tex",
-          dep.var.labels.include=F,
-          column.labels=c("Hurricanes", "Severe Storms", "Floods",
-                          "Snow", "Ice Storms"),
-          keep = c("hisp", "black"),
-          covariate.labels=c("Proportion Hispanic", "Proportion Black"),
-          keep.stat=c("rsq", "n"),
-          float=F)
+ <<disaster-type.R, echo=F, results=hide>>=
+ load("disaster-type.RData")
 @
 
 \begin{table}[ht]
   \small
-\caption{A table with notes in the end}
+\caption{Disaster Recovery by Disaster Type}
   \begin{center}
      \begin{threeparttable}
        % INPUT YOUR TEX HERE :
        \input{figures/dis_type.tex}
-     \begin{tablenotes}
-       Some notes to go below the table.
+       \begin{tablenotes}
+         \footnotesize County level cluster robust standard errors in parentheses. The dependent variable in all regressions is the three month luminosity growth rate $y(3) - y(0)$.  All regressions include county by disaster fixed effects. Disaster dates are normalized to $t=0$. The variable $y(t)$ corresponds to log luminosity in time $t$, observed at the census tract level. All regressions include the complete set of controls from table \ref{tab:within-county}.
      \end{tablenotes}
     \end{threeparttable}
    \end{center}
- \label{table:tablewithnotes}
+ \label{tab:disaster-type}
  \end{table}     
 
 
 
 \subsection{Border Tracts}
 
-<<border, cache=T, echo=F, results=hide>>=
-
-
-dfb <- df %>%
-    filter(border_tract == 1)
-
-lmb <- felm(I(`3`-`0`) ~ pct_hisp + pct_black +
-                FEMA_tract + pct_hisp:FEMA_tract + pct_black:FEMA_tract +
-                I(`0`-`-1`) |
-                title | 0 | title, data=dfb)
-
-lmb.c <- felm(I(`3`-`0`) ~ pct_hisp + pct_black +
-                FEMA_tract + pct_hisp:FEMA_tract + pct_black:FEMA_tract +
-                I(`0`-`-1`) +
-                I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
-                pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) +
-                I(log(pop)):FEMA_tract + I(pop_male/pop):FEMA_tract +
-                median_age:FEMA_tract + pct_under18:FEMA_tract +
-                pct_over65:FEMA_tract + pct_female_hh:FEMA_tract +
-                pct_rented:FEMA_tract |
-                title | 0 | title, data=dfb)
-
-lmb6 <- felm(I(`6`-`0`) ~ pct_hisp + pct_black +
-                FEMA_tract + pct_hisp:FEMA_tract + pct_black:FEMA_tract +
-                I(`0`-`-1`) |
-                title | 0 | title, data=dfb)
-
-lmb.6.c <- felm(I(`6`-`0`) ~ pct_hisp + pct_black +
-                FEMA_tract + pct_hisp:FEMA_tract + pct_black:FEMA_tract +
-                I(`0`-`-1`) +
-                I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
-                pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) +
-                I(log(pop)):FEMA_tract + I(pop_male/pop):FEMA_tract +
-                median_age:FEMA_tract + pct_under18:FEMA_tract +
-                pct_over65:FEMA_tract + pct_female_hh:FEMA_tract +
-                pct_rented:FEMA_tract |
-                title | 0 | title, data=dfb)
-
-
-lmb12 <- felm(I(`12`-`0`) ~ pct_hisp + pct_black +
-                FEMA_tract + pct_hisp:FEMA_tract + pct_black:FEMA_tract +
-                I(`0`-`-1`) |
-                title | 0 | title, data=dfb)
-
-lmb.12.c <- felm(I(`12`-`0`) ~ pct_hisp + pct_black +
-                FEMA_tract + pct_hisp:FEMA_tract + pct_black:FEMA_tract +
-                I(`0`-`-1`) +
-                I(log(pop)) + I(pop_male/pop) + median_age + pct_under18 +
-                pct_over65 + pct_female_hh + pct_rented + I(log(pop_dens)) +
-                I(log(pop)):FEMA_tract + I(pop_male/pop):FEMA_tract +
-                median_age:FEMA_tract + pct_under18:FEMA_tract +
-                pct_over65:FEMA_tract + pct_female_hh:FEMA_tract +
-                pct_rented:FEMA_tract |
-                title | 0 | title, data=dfb)
-
-stargazer(lmb, lmb.c, lmb6, lmb.6.c, lmb12, lmb.12.c,
-          out="figures/borders.tex",
-          dep.var.labels=c("y(3) - y(0)", "y(6) - y(0)", "y(12) - y(0)"),
-          ## keep=c("hisp", "black", "FEMA_tract"),
-          omit=c("pop", "age", "18", "65", "female", "rented", "0"),
-          covariate.labels=c("Proportion Hispanic", "Proportion Black",
-                             "FEMA tract ($ D_F $)",
-                             "$D_F\\times$(Proportion Hispanic)",
-                             "$D_F\\times$(Proportion Black)"),
-          keep.stat=c("rsq", "n"),
-          float=F,
-          add.lines=list(c("Controls", rep(c("No", "Yes"), 2))))
-
+<<border.R, echo=F, results=hide>>=
+load("data/border.RData")
 @
 
 \begin{sidewaystable}
   \small
-\caption{A table with notes in the end}
+\caption{The Effect of Race on Disaster Recovery for Disaster Area Border Tracts}
   \begin{center}
      \begin{threeparttable}
        % INPUT YOUR TEX HERE :
        \input{figures/borders.tex}
-     \begin{tablenotes}
-       Some notes to go below the table.
+       \begin{tablenotes}
+                  \footnotesize Disaster level cluster robust standard errors in parentheses. All regressions include disaster fixed effects. Disaster dates are normalized to $t=0$. The variable $y(t)$ corresponds to log luminosity in time $t$, observed at the census tract level. The control variables (when applicable) are the same as those from table \ref{tab:within-county}.
      \end{tablenotes}
     \end{threeparttable}
    \end{center}
- \label{table:tablewithnotes}
+ \label{tab:border}
  \end{sidewaystable}     
 
 
