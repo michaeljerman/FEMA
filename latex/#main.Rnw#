@@ -1,0 +1,38 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{setspace}
+\usepackage{fullpage}
+\usepackage{amsmath}
+\usepackage[para,online,flushleft]{threeparttable}
+\usepackage{rotating}
+
+\usepackage[backend=biber, style=authoryear, natbib=true, url=false, doi=false, eprint=false]{biblatex}
+\addbibresource{femabib.bib}
+
+\doublespace
+
+\title{Race, Government Assistance, and Recovery from Natural Disasters}
+\date{\today \\ PRELIMINARY AND INCOMPLETE}
+\author{Michael Jerman}
+
+ 
+\begin{document}
+
+<<init, cache=T, echo=F, results=hide>>=
+library(tidyverse)
+library(stargazer)
+library(data.table)
+library(lfe)
+@
+
+\maketitle
+
+\section{Introduction}
+
+\include{introduction.tex}
+
+\section{Background}
+
+\include{background.tex}
+ 

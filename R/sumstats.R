@@ -24,7 +24,7 @@ stargazer(dfsum,
                                "Proportion over 65",
                                "Proportion female headed households",
                                "Proportion rental properties",
-                               "Population density (per km\\textsuperscript{2})",
+                               "Population density (per square km)",
                                "Log luminosity"),
           title = "Census Tract Summary Statistics",
           float=F)

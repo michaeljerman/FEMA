@@ -70,3 +70,5 @@ stargazer(lml,
           float=F)
 
 coef.distype <- lapply(lml, coefficients)
+
+save(coef.distype, file="data/disaster-type.RData")

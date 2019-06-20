@@ -1996,10 +1996,19 @@
     <bcf:datasource type="file" datatype="bibtex">femabib.bib</bcf:datasource>
   </bcf:bibdata>
   <bcf:section number="0">
-    <bcf:citekey order="1">fema</bcf:citekey>
-    <bcf:citekey order="2">census</bcf:citekey>
-    <bcf:citekey order="3">barro1991</bcf:citekey>
-    <bcf:citekey order="4">sala1997</bcf:citekey>
+    <bcf:citekey order="1">politico</bcf:citekey>
+    <bcf:citekey order="2">kaiser</bcf:citekey>
+    <bcf:citekey order="3">southern</bcf:citekey>
+    <bcf:citekey order="4">nyt</bcf:citekey>
+    <bcf:citekey order="5">henderson2012</bcf:citekey>
+    <bcf:citekey order="6">donaldson2016</bcf:citekey>
+    <bcf:citekey order="7">fema</bcf:citekey>
+    <bcf:citekey order="8">census</bcf:citekey>
+    <bcf:citekey order="9">barro1991</bcf:citekey>
+    <bcf:citekey order="10">sala1997</bcf:citekey>
+    <bcf:citekey order="11">census</bcf:citekey>
+    <bcf:citekey order="12">lin2013</bcf:citekey>
+    <bcf:citekey order="12">gibbons2018</bcf:citekey>
   </bcf:section>
   <!-- SORTING TEMPLATES -->
   <bcf:sortingtemplate name="nyt">

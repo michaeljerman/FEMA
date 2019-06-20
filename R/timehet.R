@@ -8,6 +8,15 @@ dfl.f <- fread("data/loglight_growth_clean.csv") %>%
 
 lml <- list()
 
+lml[["30.c"]] <- felm(I(`3`-`0`) ~ pct_hisp + pct_black +
+                          I(`0`-`-1`) +
+                          I(log(pop)) + I(pop_male/pop) + median_age +
+                          pct_under18 +
+                          pct_over65 + pct_female_hh + pct_rented +
+                          I(log(pop_dens)) |
+                          factor(COUNTYFP):factor(dis_date) | 0 | COUNTYFP,
+                      data=dfl.f)
+
 lml[["63.c"]] <- felm(I(`6`-`3`) ~ pct_hisp + pct_black +
                           I(`3`-`-1`) +
                           I(log(pop)) + I(pop_male/pop) + median_age +

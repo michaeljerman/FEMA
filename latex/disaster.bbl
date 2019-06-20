@@ -1,0 +1,108 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.0 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{nyt/global//global/global}
+    \entry{barro1991}{article}{}
+      \name{author}{1}{}{%
+        {{uniquename=0,uniquepart=base,hash=12e80febb122b75421416b9e181d4657}{%
+           family={Barro},
+           familyi={B\bibinitperiod},
+           given={Robert\bibnamedelima J},
+           giveni={R\bibinitperiod\bibinitdelim J\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{publisher}{1}{%
+        {MIT Press}%
+      }
+      \strng{namehash}{12e80febb122b75421416b9e181d4657}
+      \strng{fullhash}{12e80febb122b75421416b9e181d4657}
+      \strng{bibnamehash}{12e80febb122b75421416b9e181d4657}
+      \strng{authorbibnamehash}{12e80febb122b75421416b9e181d4657}
+      \strng{authornamehash}{12e80febb122b75421416b9e181d4657}
+      \strng{authorfullhash}{12e80febb122b75421416b9e181d4657}
+      \field{sortinit}{B}
+      \field{sortinithash}{276475738cc058478c1677046f857703}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{The quarterly journal of economics}
+      \field{number}{2}
+      \field{title}{Economic growth in a cross section of countries}
+      \field{volume}{106}
+      \field{year}{1991}
+      \field{pages}{407\bibrangedash 443}
+      \range{pages}{37}
+    \endentry
+    \entry{fema}{misc}{}
+      \field{sortinit}{F}
+      \field{sortinithash}{669c706c6f1fbf3b5a83d26f1d9e9e72}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://www.fema.gov/data-feeds}}
+      \field{note}{Accessed: 2019-06-10}
+      \field{title}{Federal Emergency Management Agency}
+      \field{year}{2019}
+    \endentry
+    \entry{sala1997}{article}{}
+      \name{author}{1}{}{%
+        {{uniquename=0,uniquepart=base,hash=9d4aca75b4a1262bea4e31da4cccd98c}{%
+           family={Sala-i-Martin},
+           familyi={S\bibinithyphendelim i\bibinithyphendelim M\bibinitperiod},
+           given={Xavier},
+           giveni={X\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{9d4aca75b4a1262bea4e31da4cccd98c}
+      \strng{fullhash}{9d4aca75b4a1262bea4e31da4cccd98c}
+      \strng{bibnamehash}{9d4aca75b4a1262bea4e31da4cccd98c}
+      \strng{authorbibnamehash}{9d4aca75b4a1262bea4e31da4cccd98c}
+      \strng{authornamehash}{9d4aca75b4a1262bea4e31da4cccd98c}
+      \strng{authorfullhash}{9d4aca75b4a1262bea4e31da4cccd98c}
+      \field{sortinit}{S}
+      \field{sortinithash}{322b1d5276f2f6c1bccdcd15920dbee6}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{American Economic Review}
+      \field{number}{2}
+      \field{title}{I Just Ran Two Million Regressions}
+      \field{volume}{87}
+      \field{year}{1997}
+      \field{pages}{178\bibrangedash 183}
+      \range{pages}{6}
+    \endentry
+    \entry{census}{misc}{}
+      \field{sortinit}{U}
+      \field{sortinithash}{36a2444f5238e0dcf4bb59704df6624d}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://factfinder.census.gov/faces/nav/jsf/pages/index.xhtml}}
+      \field{note}{Accessed: 2019-06-10}
+      \field{title}{U.S. Census Bureau}
+      \field{year}{2019}
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

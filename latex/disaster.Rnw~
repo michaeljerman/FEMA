@@ -1,0 +1,271 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{setspace}
+\usepackage{fullpage}
+\usepackage{amsmath}
+\usepackage[para,online,flushleft]{threeparttable}
+\usepackage{rotating}
+
+\usepackage[backend=biber, style=authoryear, natbib=true, url=false, doi=false, eprint=false]{biblatex}
+\addbibresource{femabib.bib}
+
+\doublespace
+
+\title{Race, Government Assistance, and Recovery from Natural Disasters}
+\date{\today \\ PRELIMINARY AND INCOMPLETE}
+\author{Michael Jerman}
+
+ 
+\begin{document}
+
+<<init, cache=T, echo=F, results=hide>>=
+library(tidyverse)
+library(stargazer)
+library(data.table)
+library(lfe)
+@
+
+\maketitle
+
+\section{Introduction}
+
+\section{Background}
+
+The Federal Emergency Management Agency (FEMA) was created by executive order in 1979 and been a part of the Department of Homeland Security since 2003. Natural disaster assistance occurs through three main channels: Pre-disaster preparedness and preparations, the coordination of various public and private organizations in the aftermath of disaster, and cash assistance. Disaster relief efforts (coordination and direct assistance) are conditional on a executive declaration of a ``major disaster,'' typically defined at the county level. While the President has direct authority to declare a major disaster, it is more typical for state governors to request federal assistance before being approved by the executive. The availability of FEMA resources is therefore jointly determined by the political economy both state and federal entities in addition to the magnitude of the disaster itself.
+
+Once a county has been declared a major disaster area, FEMA assumes bureaucratic control of state, federal, and sometimes private relief efforts. In addition, state and local organizations (public and private) may then apply directly for cash grants from the federal government. State and local authorities retain control over these funds once granted, and the actual usage and allocation of these funds is determined without any additional oversight from the federal government. Therefore the effects of state, federal, and private preferences and actions on inter-regional differences in recovery cannot be separately identified in the data.
+
+In addition to these channels, however, a major disaster declaration allows private citizens to apply directly for federal assistance through FEMA's housing assistance program, which allows both renters and home owners apply directly for cash assistance. Buildings and rental units must be inspected by FEMA personnel, and grants may be awarded if damage is found during inspection. FEMA collects data at the zip-code level on applications, inspections, and grants. While this program is limited in scope, these data can provide preliminary insight into the demographic determinants of recovery efforts.
+
+
+
+% femaregs.R
+<<femaregs, cache=T, echo=F, results=hide>>=
+load("femaregs.RData")
+@ 
+
+\begin{table}
+\caption{Zip-code Level Correlates of FEMA Housing Assistance Grants}
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/fema_regs.tex}
+       \begin{tablenotes}
+         \footnotesize
+       All regressions include disaster fixed effects. Standard errors are clustered at the disaster level. 
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+ \label{tab:housing}
+ \end{table}     
+
+ Matching FEMA's zip-code level data \citep{fema} with 2010 census data \citep{census}, I regress the number of housing assistance applications on the demographics of the zip code. Column 1 of table \ref{tab:housing} indicates that race---in particular the proportion of black and Hispanic residents of a zip code---has no significant effect on the number of housing grant applications. However, race appears to be positively correlated with whether a FEMA inspector finds damage at a property conditional on an application being submitted (column 2), particularly for Hispanic zip codes. This correlation might indicate that zip codes with higher minority populations experience more damage from natural disasters.
+
+ Despite being no more likely to apply for disaster assistance and being more likely to have reported damage, Hispanic zip codes are substantially less likely to receive a grant. Conditional on a FEMA inspector observing disaster-related damage, a property owner in an entirely Hispanic zip code is approximately \Sexpr{round(100*abs(coef[[3]][1]))}\% less likely to receive a cash grant than a homeowner in a zip code without any Hispanic residents, despite being \Sexpr{round(100*abs(coef[[2]][1]))}\% more likely to have reported damage.
+
+ FEMA does not collect data on individual demographics and the inspector reports are not publicly available, therefore precluding a more robust causal analysis of the  effects of race. Because of this, the estimates reported in table \ref{tab:housing} should should only be considered correlational. But while inconclusive, the results of these simple regressions in table \ref{tab:housing} suggest that race plays in important role in disaster management and recovery. 
+
+
+
+ 
+\section{A Model of Disaster Recovery}
+
+Regions affected by natural disasters are provided government assistance in the form of capital investment. Normalizing the date that the disaster occurs to $t=0$, the amount of government investment in an affected area $t$ periods after the disaster is:
+
+\begin{align}
+  G(t) &= \Gamma(K(t) - K(-1), x), \label{eq:assistance}
+\end{align}
+
+where $K(t)-K(-1)$ captures the level of destruction of the capital stock to the pre-disaster level of capital $K(-1)$. The vector $x$ contains all other factors which may influence government aid, such as policymaker preference or logistics. Given $x$, government aid is assumed to only be made available in areas that have experienced capital destruction as a result of the disaster and is monotonically increasing in the level of destruction:
+
+\begin{align}
+  \Gamma(0, x) &= 0 \label{eq:zero} \\
+  \dfrac{\partial}{\partial K(t)} \Gamma(K(t)-K(-1), x) &< 0 \label{eq:response}
+\end{align}
+
+Aggregate investment each period after a natural disaster is therefore
+
+\begin{align}
+  I(t) = I^P(t) + G(t),
+\end{align}
+
+where $I^P(t)$ is private investment. Following a disaster, the capital stock evolves according to 
+
+\begin{align}
+  \dot{K} = I(t) + G(t) - \delta K(t), \label{eq:clm}
+\end{align}
+
+where $\delta$ is the depreciation rate.
+
+The above equation is equivalent to the traditional law of motion from the neoclassical growth model with the addition of the government aid term $G(t)$. With a neoclassical production function and a constant gross savings rate, the capital law of motion can be linearized as,
+
+\begin{align}
+  \dfrac{\dot{Y}}{Y(t)} = -(\phi - \gamma' x)(\ln Y(t) - \ln Y^*) \label{eq:clm-linear}
+\end{align}
+
+where $Y(t)$ is output, $\phi$ is a constant equal to the labor share of income divided by the depreciation rate, and $\gamma'x$ is the linearization of $G_{K(t)}(0, x)$:
+
+\begin{align}
+  \dfrac{\partial}{\partial K(t)} \Gamma(K(t)-K(-1), x) &\approx \gamma_1 x_1 + \gamma_2 + x_2 + \dots + \gamma_n x_n \\
+  &= \gamma' x
+\end{align}
+  
+The rate of convergence to the pre-disaster level of output is $\lambda = (\phi - \gamma' x)$, with $\dfrac{\partial \lambda}{\partial x_i} = - \gamma_i$. A positive coefficient $gamma_i$ means that the variable $x_i$ is negatively correlated with the rate of convergence. Note that the coefficients in $\gamma$ are the (linear approximation of the) cross-partial derivatives of the government aid function $\Gamma(\cdot)$---that is, the rate of government responsiveness to a decrease in the capital stock due to a natural disaster. A positive $\gamma_i$ means that the government invests less in disaster-stricken areas with high $x_i$ than similar areas with low $x_i$. 
+
+Solving for $\ln \dfrac{Y(t)}{Y(0)}$ yields the usual growth equation
+
+\begin{align}
+  \ln Y(t) - \ln Y(0) &= \left(1 - e^{-\lambda t}\right)\left(\ln Y(-1) - \ln Y(0)\right)\label{eq:barro} \\
+  &= C - e^{-\phi t}e^{\gamma'x t}\left(\ln Y(-1) - \ln Y(0)\right)\label{eq:barro}
+\end{align}
+where $C=\ln Y(-1) - \ln Y(0)$ is the (negative of the) reduction in output experienced because of a natural disaster.
+
+Equation \ref{eq:barro} is similar to the canonical ``Barro regression'' equation. Historically, empirical analysis of equations such as this  have been primarily focused on the identification of the determinants of the parameter $C$, which is related to the steady-state growth level for a region or economy.\footnote{See for instance \citet{barro1991} and \citet{sala1997}.} In the current setting, the analog to the steady state level of output is the pre-disaster ouptut $Y(-1)$, which is observed (see section \ref{sec:results}). Instead, the parameters of interest are the $\gamma$s, which determine the rate of convergence $\lambda$.
+
+The primary empirical implication of the model is that the growth rate in output following a natural disaster is a function of the magnitude of destruction $y(t) - y(0)$ as well as the local characteristics defined by $x$. In particular, any $x_i$ that lowers the amount of government investment $G(t)$ will lower the growth rate. Verification of this latter result is the primary purpose of the empirical results reported in section \ref{sec:results}.
+
+\section{Data}
+
+% - Fema disasters
+% - Census tract
+% - Satellite data
+
+
+
+% sumstats.R
+<<sumstats, echo=F, results=hide>>=
+load("data/sumstats.RData")
+@ 
+
+\begin{table}
+\caption{Summary Statistics}
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/sumstats.tex}
+       \begin{tablenotes}
+         \footnotesize
+       Note: Census tracts with population less than 100 are excluded.
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+ \label{tab:sumstats}
+ \end{table}     
+
+
+\section{Results}\label{sec:results}
+
+% overview of estimation and identification strategies
+
+\subsection{Within-County Estimates}
+
+% Estimating equation
+% Relation to theoretical model
+
+<<within-county.R, echo=F, results=hide>>=
+load("data/within-county.RData")
+@ 
+
+\begin{sidewaystable}
+  \small
+\caption{The Effect of Race on Luminosity Following Natural Disasters}
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/within_county.tex}
+     \begin{tablenotes}
+       \footnotesize County level cluster robust standard errors in parentheses. All regressions include county by disaster fixed effects. Disaster dates are normalized to $t=0$. The variable $y(t)$ corresponds to log luminosity in time $t$, observed at the census tract level.
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+ \label{tab:within-county}
+ \end{sidewaystable}     
+
+ % Discussion
+ % Effects over time
+
+<<timehet.R, echo=F, results=hide>>=
+load("data/timehet.RData")
+@
+
+\begin{table}[ht]
+  \small
+\caption{Time-Heterogeneous Recovery}
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/time_het.tex}
+       \begin{tablenotes}
+         \footnotesize County level cluster robust standard errors in parentheses. All regressions include county by disaster fixed effects. Disaster dates are normalized to $t=0$. The variable $y(t)$ corresponds to log luminosity in time $t$, observed at the census tract level. All regressions include the complete set of controls from table \ref{tab:within-county}.
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+ \label{tab:timehet}
+ \end{table}     
+
+ % Discussion
+ % Disaster type
+
+ 
+ <<disaster-type.R, echo=F, results=hide>>=
+ load("disaster-type.RData")
+@
+
+\begin{table}[ht]
+  \small
+\caption{Disaster Recovery by Disaster Type}
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/dis_type.tex}
+       \begin{tablenotes}
+         \footnotesize County level cluster robust standard errors in parentheses. The dependent variable in all regressions is the three month luminosity growth rate $y(3) - y(0)$.  All regressions include county by disaster fixed effects. Disaster dates are normalized to $t=0$. The variable $y(t)$ corresponds to log luminosity in time $t$, observed at the census tract level. All regressions include the complete set of controls from table \ref{tab:within-county}.
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+ \label{tab:disaster-type}
+ \end{table}     
+
+ % Discussion
+
+ % Identification threats
+
+
+ \subsection{Border Tracts}
+
+ % Border identification strategy
+ % Estimating equation
+
+<<border.R, echo=F, results=hide>>=
+load("data/border.RData")
+@
+
+\begin{sidewaystable}
+  \small
+\caption{The Effect of Race on Disaster Recovery for Disaster Area Border Tracts}
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/borders.tex}
+       \begin{tablenotes}
+                  \footnotesize Disaster level cluster robust standard errors in parentheses. All regressions include disaster fixed effects. Disaster dates are normalized to $t=0$. The variable $y(t)$ corresponds to log luminosity in time $t$, observed at the census tract level. The control variables (when applicable) are the same as those from table \ref{tab:within-county}.
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+ \label{tab:border}
+\end{sidewaystable}
+
+% Discussion, model implications
+
+
+\section{Discussion}
+
+% Summarize main results
+% What is being identified -- FEMA/vs state government
+
+ 
+
+\printbibliography
+\end{document}
+
