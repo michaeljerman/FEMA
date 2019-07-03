@@ -1,0 +1,43 @@
+% Created 2019-04-08 Mon 07:19
+\documentclass[10pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{fixltx2e}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{textcomp}
+\usepackage{marvosym}
+\usepackage{wasysym}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\tolerance=1000
+\usecolortheme{seagull}
+\usefonttheme[onlylarge]{structurebold}
+\usefonttheme[onlymath]{serif}
+\setbeamerfont*{frametitle}{size=\normalsize,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}[triangle]
+\setbeamertemplate{footline}{}
+\setbeamertemplate{enumerate items}[default]
+\usetheme{Boadilla}
+\author{Michael Jerman}
+\date{Spring 2019}
+\title{Thinking about Games}
+\begin{document}
+
+\maketitle
+
+\begin{frame}[label=sec-1]{Nim}
+\begin{itemize}
+\item Today we'll play an alternative version of nim
+\item One row of 20 lines
+\item Each turn, the player must choose to remove 1, 2, or 3 lines
+\item The last person to remove a line wins
+\end{itemize}
+$$|~|~|~|~|~|~|~|~|~|~|~|~|~|~|~|~|~|~|~|$$
+\end{frame}

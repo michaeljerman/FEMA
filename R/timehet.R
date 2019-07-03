@@ -57,3 +57,13 @@ stargazer(lml,
 coef.het <- lapply(lml, coefficients)
 
 save(coef.het, file="data/timehet.RData")
+
+stargazer(lml,
+          out="figures/time_het_slides.tex",
+          dep.var.labels.include=F,
+          column.labels=c("$y(3)-y(0)$", "$y(6)-y(3)$",
+                          "$y(9)-y(6)$", "$y(12)-y(9)$"),
+          keep = c("hisp", "black"),
+          covariate.labels=c("\\%Hispanic/100", "\\%Black/100"),
+          keep.stat=c("rsq", "n"),
+          float=F)

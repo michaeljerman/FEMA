@@ -1,0 +1,110 @@
+% Created 2019-04-08 Mon 07:19
+\documentclass[10pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[para,online,flushleft]{threeparttable}
+\usepackage[T1]{fontenc}
+\usepackage{fixltx2e}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{textcomp}
+\usepackage{marvosym}
+\usepackage{wasysym}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\tolerance=1000
+\usecolortheme{seagull}
+\usefonttheme[onlylarge]{structurebold}
+\usefonttheme[onlymath]{serif}
+\setbeamerfont*{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}[triangle]
+\setbeamertemplate{footline}{}
+\setbeamertemplate{enumerate items}[default]
+\usetheme{Boadilla}
+
+\author[Michael Jerman]{Michael Jerman \\ University of Oregon and Oregon State University}
+\date[June 28, 2019]{AERE \\ June 28, 2019}
+\title[Race and Disaster Recovery]{Race, Government Assistance, and Recovery from Natural Disasters}
+
+\begin{document}
+
+
+\maketitle
+
+\tableofcontents
+
+\section{Introduction}
+
+
+\begin{frame}{Disaster Recovery}
+\begin{itemize}
+\item Today we'll play an alternative version of nim
+\item One row of 20 lines
+\item Each turn, the player must choose to remove 1, 2, or 3 lines
+\item The last person to remove a line wins
+\end{itemize}
+\end{frame}
+
+\section{Background}
+
+\begin{frame}{Zip-Code Level Determinants of FEMA Housing Assistance}
+  \begin{center}
+    \begin{threeparttable}
+      % INPUT YOUR TEX HERE :
+      \input{figures/fema_regs_slides.tex}
+      \begin{tablenotes}
+        \footnotesize
+        All regressions include disaster fixed effects. Standard errors are clustered at the disaster level. All regressions include controls for female-headed households, rental properties, median age, and male population.
+      \end{tablenotes}
+    \end{threeparttable}
+  \end{center}
+\end{frame}
+
+
+\section{Data}
+
+\begin{frame}{Summary Statistics}
+  \begin{center}
+    \footnotesize
+    \begin{threeparttable}
+      % INPUT YOUR TEX HERE :
+      \input{figures/sumstats_slides.tex}
+      \begin{tablenotes}
+        \footnotesize
+        Note: Census tracts with population less than 100 are excluded.
+      \end{tablenotes}
+    \end{threeparttable}
+  \end{center}
+\end{frame}
+
+
+\section{Results}
+
+  % femaregs.R
+<<femaregs, cache=T, echo=F, results=hide>>=
+load("data/femaregs.RData")
+@ 
+
+
+
+
+\section{Discussion}
+
+
+\begin{frame}{Disaster Recovery}
+\begin{itemize}
+\item Today we'll play an alternative version of nim
+\item One row of 20 lines
+\item Each turn, the player must choose to remove 1, 2, or 3 lines
+\item The last person to remove a line wins
+\end{itemize}
+\end{frame}
+
+
+
+\end{document}

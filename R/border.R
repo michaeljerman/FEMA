@@ -84,7 +84,7 @@ save(coef.border, file="data/border.RData")
 waldp <- function(x){
     t <- waldtest(lml[["b.12.c"]],
                   as.formula(paste0("~ FEMA_tract +", x,
-                                    "*`pct_black:FEMA_tract`")))
+                                    "*`pct_hisp:FEMA_tract`")))
     return(t[1])
 }
 t <- sapply(seq(0,1,.05), waldp)
@@ -106,3 +106,16 @@ felm(I(`6`-`0`) ~ pct_hisp + pct_black +
          pct_rented:FEMA_tract |
          title | 0 | title, data=dfb.f) %>%
     summary()
+
+stargazer(lml[c(2,4,6)],
+          out="figures/borders_slides.tex",
+          dep.var.labels=c("y(3) - y(0)", "y(6) - y(0)", "y(12) - y(0)"),
+          ## keep=c("hisp", "black", "FEMA_tract"),
+          omit=c("pop", "age", "18", "65", "female", "rented", "0"),
+          covariate.labels=c("\\%Hispanic/100", "\\%Black/100",
+                             "FEMA tract ($ D^F_i $)",
+                             "$D^F_i\\times$(Proportion Hispanic)",
+                             "$D^F_i\\times$(Proportion Black)"),
+          keep.stat=c("rsq", "n"),
+          float=F, no.space=T)
+

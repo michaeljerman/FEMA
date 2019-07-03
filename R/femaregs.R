@@ -46,3 +46,15 @@ stargazer(lm.list,
 coef <- lapply(lm.list, coefficients)
 
 save(coef, file="femaregs.RData")
+
+## Slides
+stargazer(lm.list,
+          out="figures/fema_regs_slides.tex", 
+          dep.var.labels.include=F,
+          keep = c("hisp", "black"),
+          covariate.labels=c("\\%Hispanic/100", "\\%Black/100"),
+          column.labels = c("Inspected",
+                            "Damage reported",
+                            "Grant received"),
+          keep.stat=c("rsq", "n"),
+          float=F)

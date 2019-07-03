@@ -102,4 +102,13 @@ save(coef, file="data/within-county.RData")
 
 
 
-
+## Slides
+stargazer(lml[c(2,4,6)],
+          out="figures/within_county_slides.tex",
+          keep=c("hisp", "black"),
+          dep.var.labels.include=F,
+          column.labels=c(rep("$y(3)-y(0)$",1), rep("$y(6)-y(0)$",1),
+                          rep("$y(12)-y(0)$",2)),
+          covariate.labels=c("\\%Hispanic/100", "\\%Black/100"),
+          keep.stat=c("rsq", "n"),
+          float=F)

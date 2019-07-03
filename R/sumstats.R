@@ -32,3 +32,20 @@ stargazer(dfsum,
 
 save(dfsum, file="data/sumstats.RData")
 
+stargazer(dfsum,
+          out = "figures/sumstats_slides.tex",
+          summary.stat=c("mean", "sd", "min", "max"),
+          digits=2,
+          covariate.labels = c("\\%Black/100",
+                               "\\%Hispanic/100",
+                               "Population",
+                               "Male population",
+                               "Median age",
+                               "\\%Under 18/100",
+                               "\\%Over 65/100",
+                               "\\%Female headed households/100",
+                               "\\%Rental properties/100",
+                               "Population density",
+                               "Log luminosity"),
+          title = "Census Tract Summary Statistics",
+          float=F)

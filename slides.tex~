@@ -1,0 +1,334 @@
+% Created 2019-04-08 Mon 07:19
+\documentclass[10pt]{beamer}
+\usepackage{appendixnumberbeamer}
+\usepackage[utf8]{inputenc}
+\usepackage[para,online,flushleft]{threeparttable}
+\usepackage[T1]{fontenc}
+\usepackage{fixltx2e}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{textcomp}
+\usepackage{marvosym}
+\usepackage{wasysym}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\tolerance=1000
+\usecolortheme{seagull}
+\usefonttheme[onlylarge]{structurebold}
+\usefonttheme[onlymath]{serif}
+\setbeamerfont*{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}[triangle]
+\setbeamertemplate{footline}{}
+\setbeamertemplate{enumerate items}[default]
+\usetheme{Boadilla}
+
+\author[Michael Jerman]{Michael Jerman}
+\institute[UO and OSU]{University of Oregon and Oregon State University}
+\date[June 28, 2019]{AERE@WEAI \\ June 28, 2019}
+\title[Race and Disaster Recovery]{Race, Government Assistance, and Recovery from Natural Disasters}
+
+\usepackage{Sweave}
+\begin{document}
+
+
+\maketitle
+
+% \begin{frame}{Outline}
+% \tableofcontents
+% \end{frame}
+
+\section{Introduction}
+
+\begin{frame}{Introduction}
+  \begin{itemize}
+  \item High profile natural disasters in the United States are often accompanied by accusations of racial bias of government organizations and aid workers
+  \item Small-scale surveys and journalistic investigations suggest that minorities are more likely to be affected by natural disasters and recover more slowly
+  \item I use high-resolution (500m$^2$) nighttime light data to investigate the relationship between race and disaster recovery at the census tract level
+  \item Data covers all federally declared natural disasters in the United States from 2012 to 2018
+  \end{itemize}
+\end{frame}
+
+
+
+\section{Background}
+% \begin{frame}
+%   \tableofcontents[currentsection]
+% \end{frame}
+
+\begin{frame}{Disaster Declarations}
+  \begin{itemize}
+\item The Federal Emergency Management Agency (FEMA) declares ``major disasters'' at the county level
+\item FEMA assumes bureaucratic control of public and private disaster relief efforts after a declaration
+\item Cash grants made available to aid organizations and people directly affected by the disaster
+  \item Little oversight or accountability of aid organizations after grants are dispersed
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Motivating Example}
+  \begin{itemize}
+  \item Households can apply directly to FEMA for cash grants
+  \item Damage must be assessed by a FEMA investigator 
+  \item FEMA tracks applications, investigations, and grants at the zip-code level
+  \item Regress household grants on zip-code demographics from the 2010 US Census
+  \item Household grants are a small part of overall disaster relief efforts
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Zip-Code Level Determinants of FEMA Housing Assistance}
+  \begin{center}
+    \begin{threeparttable}
+      % INPUT YOUR TEX HERE :
+      \input{figures/fema_regs_slides.tex}
+      \begin{tablenotes}
+        \footnotesize
+        All regressions include disaster fixed effects. Standard errors are clustered at the disaster level. All regressions include controls for female-headed households, rental properties, median age, and male population.
+      \end{tablenotes}
+    \end{threeparttable}
+  \end{center}
+\end{frame}
+
+
+\section{Data}
+
+\begin{frame}{Data}
+  \begin{itemize}
+  \item Census tract demographic characteristics from the 2010 US Census
+  \item County major disaster declarations from FEMA
+    \begin{itemize}
+    \item Restrict sample to large-scale disasters: Hurricanes, severe storms, floods, snow, and ice storms
+    \end{itemize}
+  \item Nighttime light luminosity data from Visible Infrared Imaging Radiometer Suite (VIIRS) onboard the Suomi National Polar-Orbiting Partnership spacecraft
+    \begin{itemize}
+    \item Monthly observations aggregated to the census tract level
+    \end{itemize}
+    \item Monthly observations for each census tract from April 2012 to May 2018
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Summary Statistics}
+  \begin{center}
+    \footnotesize
+    \begin{threeparttable}
+      % INPUT YOUR TEX HERE :
+      \input{figures/sumstats_slides.tex}
+      \begin{tablenotes}
+        \footnotesize
+        Note: Census tracts with population less than 100 are excluded.
+      \end{tablenotes}
+    \end{threeparttable}
+  \end{center}
+\end{frame}
+
+
+\section{Results}
+
+
+\begin{frame}[label=estimating]{Estimating Equation}
+  \begin{align*}
+    y_{id}(t) - y_{id}(0) &= \beta_1 (\%Hispanic_i/100) + \beta_2(\%black_i/100) + \\&\phantom{=} \phantom{aa} +  \delta[y_{id}(0) - y_{id}(-1)] + \theta'X_{i} + \mu_{cd} + \varepsilon_{cd} 
+  \end{align*}
+  \begin{itemize}
+  \item $y_{id}(t)$: Log luminosity in tract $i$, $t$ months after disaster $d$
+  \item $y_{id}(0) - y_{id}(-1)$: Decrease in luminosity immediately following disaster $d$
+  \item $X_i$: Census tract level controls
+  \item $\mu_{cd}$: County$\times$disaster fixed effects
+  \item $\varepsilon_{cd}$: County$\times$disaster clustered errors
+\item Restrict sample to census tracts in counties that have been declared a major disaster by FEMA
+  \item Estimating the within-county effect of race on recovery
+  \end{itemize}
+
+   \hspace{\fill}  \hyperlink{model}{\beamergotobutton{Theoretical Model}}
+
+\end{frame}
+
+
+\begin{frame}[label=main]{Census Tract Demographics and Disaster Recovery}
+  \begin{center}
+    \footnotesize
+    \begin{threeparttable}
+      % INPUT YOUR TEX HERE :
+      \input{figures/within_county_slides.tex}
+      \begin{tablenotes}
+        % \footnotesize
+        % County level cluster robust standard errors in parentheses. All regressions include county by disaster fixed effects and controls for the log change in light ouptut, population, male population, median age, under 18 population, over 65 population, female-headed households, rental properties, and population density. Disaster dates are normalized to $t=0$. The variable $y(t)$ corresponds to log luminosity in time $t$, observed at the census tract level. 
+      \end{tablenotes}
+    \end{threeparttable}
+  \end{center}
+     \hspace{\fill}  \hyperlink{timing}{\beamergotobutton{Time Heterogeneity}}
+\end{frame}
+
+
+% \begin{frame}{Disaster Heterogeneity}
+%   \begin{itemize}
+%   \item Natural disasters not evenly distributed geospatially
+%   \item Hurricanes more likely to occur in the south, ice and snow more likely in the north
+%     \item f
+%   \end{itemize}
+% \end{frame}
+
+
+\begin{frame}{Census Tract Recovery by Disaster Type}
+  \begin{center}
+    \footnotesize
+    \begin{threeparttable}
+      % INPUT YOUR TEX HERE :
+      \input{figures/dis_type_slides.tex}
+      \begin{tablenotes}
+        % \footnotesize County level cluster robust standard errors in parentheses. The dependent variable in all regressions is the three month luminosity growth rate $y(3) - y(0)$.  All regressions include county by disaster fixed effects and controls for the log change in light ouptut, population, male population, median age, under 18 population, over 65 population, female-headed households, rental properties, and population density. Disaster dates are normalized to $t=0$. The variable $y(t)$ corresponds to log luminosity in time $t$, observed at the census tract level. 
+      \end{tablenotes}
+    \end{threeparttable}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Disaster Type}
+  \begin{itemize}
+  \item Results primarily driven by hurricanes
+  \item Minority tracts do better following snow and ice storms
+  \item Non-random geographic distribution of hurricanes vs winter weather may be driving these results
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Identification Threats}
+  \begin{itemize}
+  \item Hispanic and black census tracts may have unobservable characteristics that are correlated with growth but are unrelated to government aid
+  \item Structural and behavioral parameters are assumed constant across tracts within counties
+    \begin{itemize}
+    \item Investment rates, capital intensity, productivity, migration preference, etc
+    \end{itemize}
+  \item Within-county estimates cannot separately identify the effects of government aid vs structural and behavioral differences correlated with race
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Border Discontinuity}
+  \begin{itemize}
+  \item Compare census tracts in major disaster counties to neighboring census tracts in non major disaster counties:
+  \end{itemize}
+  
+  \begin{align*}
+    y_{id}(t) - y_{id}(0) &= \beta_1 (\%Hispanic_i/100) + \beta_2(\%black_i/100) + \beta_3D^F_i\\ &\phantom{=} \phantom{aa}  + \beta_4D^F_i(\%Hispanic_i/100) + \beta_5D^F_i(\%black_i/100) + \\ 
+                          &\phantom{=} \phantom{aa} +   \delta[y_{id}(0) - y_{id}(-1)] + \theta'X_{i} + \rho'D_FX_i + \mu_{cd} + \varepsilon_{cd} 
+  \end{align*}
+  \begin{itemize}
+  \item $D^F_i = 1$ if tract $i$ is in a county declared a major disaster
+  \item Conceptually similar to a ``triple difference'' estimation
+    \item Identification assumption: Disaster declaration uncorrelated with unobserved structural parameters and disaster intensity
+    \item Shortcoming: border tracts experience less damage from natural disasters
+  \end{itemize}
+\end{frame}
+
+
+
+\begin{frame}{The Effect of Race on Disaster Recovery in Border Tracts}
+  \footnotesize
+  \begin{center}
+     \begin{threeparttable}
+       % INPUT YOUR TEX HERE :
+       \input{figures/borders_slides.tex}
+       \begin{tablenotes}
+                  % \footnotesize Disaster level cluster robust standard errors in parentheses. All regressions include disaster fixed effects and controls for the log change in light ouptut, population, male population, median age, under 18 population, over 65 population, female-headed households, rental properties, and population density. Disaster dates are normalized to $t=0$. The variable $y(t)$ corresponds to log luminosity in time $t$, observed at the census tract level. 
+     \end{tablenotes}
+    \end{threeparttable}
+   \end{center}
+\end{frame}
+
+\begin{frame}{Border Tracts}
+  \begin{itemize}
+  \item Tracts in FEMA-declared disaster counties grow significantly faster following a natural disaster
+  \item Marginal effect of moving from tract with no Hispanic/black population to all Hispanic/black population entirely erases the benefit (p$=0.57$, $0.52$)
+    \item Tracts with 2-3 times the median Hispanic or black population show no significant benefit from being in a FEMA-declared disaster county
+  \end{itemize}
+\end{frame}
+
+
+
+
+
+\section{Discussion}
+
+\begin{frame}{Discussion}
+  \begin{itemize}
+  \item Following a natural disaster, Hispanic and black census tracts grow more slowly than white tracts within the same county
+  \item Hispanic and black tracts in counties with a major disaster declaration do not grow faster than similar tracts in counties where no disaster was declared
+  \item The causal mechanism cannot be identified at present
+    \begin{itemize}
+    \item Results consistent with a model where state and federal investment is lower in minority areas
+    \end{itemize}
+    \item Results suggest that regions with large nonwhite populations would benefit from additional focus and oversight from policymakers
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The End}
+  Thank you!
+\end{frame}
+
+
+\appendix
+
+\begin{frame}[label=model]{A Model of Disaster Recovery}
+  \begin{itemize}
+  \item Steady-state convergence in neoclassical growth models:
+    \begin{align*}
+      \ln Y(t) - \ln Y(0) &= \left(1 - e^{-\lambda t}\right)\left[\ln Y(-1) - \ln Y(0)\right]
+    \end{align*}
+    \begin{itemize}
+    \item $Y(t)$: Output $t$ months after a natural disaster
+    \item $Y(0)$: Output contemporaneous with natural disaster      
+    \item $Y(-1)$: Pre-disaster level of output (steady-state)
+    \item $\ln Y(-1) - \ln Y(0)$: Decrease in output caused by disaster
+    \item $\lambda$: Rate of convergence  
+    \end{itemize}
+  \item If public investment depends on demographic characteristics $X$, then
+    \begin{align*}
+      \lambda &= \lambda(X)
+    \end{align*}
+  \item If $x\in X$ is negatively associated with public investment, then $x$ is negatively associated with growth: $\ln Y(t) - \ln Y(0)$
+  \end{itemize}
+
+   \hspace{\fill} \hyperlink{estimating}{\beamergotobutton{Go Back}}
+\end{frame}
+
+
+
+\begin{frame}[label=timing]{Timing of Recovery}
+  \begin{itemize}
+  \item Hispanic and black tracts recover more slowly in the short run ($<$3 months)
+  \item Hispanic tracts grow faster in the long run (12 months)
+  \item Black tracts appear worse off in long run 
+  \item Timing of public assistance may be important
+  \item Alternative specification:
+    \begin{align*}
+      y_{id}(t+3) - y_{id}(t) &= \beta_1 (\%Hispanic_i/100) + \beta_2(\%black_i/100)  + \\
+&\phantom{=} \phantom{aa}  + \delta[y_{id}(t) - y_{id}(-1)] + \theta'X_{i} + \mu_{cd} + \varepsilon_{cd} 
+    \end{align*}
+
+  \end{itemize}
+  
+\end{frame}
+
+
+\begin{frame}{Census Tract Growth Rate, Varying Time Frames}
+  \begin{center}
+    \footnotesize
+    \begin{threeparttable}
+      % INPUT YOUR TEX HERE :
+      \input{figures/time_het_slides.tex}
+      \begin{tablenotes}
+        % \footnotesize
+        % County level cluster robust standard errors in parentheses. All regressions include county by disaster fixed effects and controls for the log change in light ouptut, population, male population, median age, under 18 population, over 65 population, female-headed households, rental properties, and population density. Disaster dates are normalized to $t=0$. The variable $y(t)$ corresponds to log luminosity in time $t$, observed at the census tract level. 
+      \end{tablenotes}
+    \end{threeparttable}
+  \end{center}
+
+  \hspace{\fill} \hyperlink{main}{\beamergotobutton{Go Back}}
+  
+\end{frame}
+
+\end{document}

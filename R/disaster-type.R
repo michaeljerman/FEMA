@@ -72,3 +72,15 @@ stargazer(lml,
 coef.distype <- lapply(lml, coefficients)
 
 save(coef.distype, file="data/disaster-type.RData")
+
+## Slides
+stargazer(lml,
+          out="figures/dis_type_slides.tex",
+          dep.var.labels.include=F,
+          dep.var.caption="Disaster Type",
+          column.labels=c("Hurricanes", "Severe Storms", "Floods",
+                          "Snow", "Ice Storms"),
+          keep = c("hisp", "black"),
+          covariate.labels=c("\\%Hispanic/100", "\\%Black/100"),
+          keep.stat=c("rsq", "n"),
+          float=F)
